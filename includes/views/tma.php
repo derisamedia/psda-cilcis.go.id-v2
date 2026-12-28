@@ -2,16 +2,10 @@
     <!-- ======================================================================= -->
     <section id="view-tma" class="view-panel bg-slate-50">
       <div class="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 space-y-3 sm:space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200/90 px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200/90 px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm">
           <div class="min-w-0">
             <h2 class="text-base sm:text-xl font-black text-jabar-navy leading-snug">Data TMA, PCH &amp; Data Aset WS Ciliwung-Cisadane</h2>
             <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Peta interaktif jaringan pos hidrologi, irigasi, situ, batas wilayah, dan status tinggi muka air.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="openStatusTmaModal()" class="px-3.5 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-colors">
-              <i class="ph-bold ph-waves text-jabar-gold"></i>
-              <span>Status TMA</span>
-            </button>
           </div>
         </div>
 
