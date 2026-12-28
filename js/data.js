@@ -61,33 +61,37 @@ async function fetchPSDAData() {
     // Fallback ke mode statis (GitHub Pages)
   }
 
-  // Fallback Mode Live Demo (GitHub Pages): cek LocalStorage dulu, lalu data/psda_data.json
+  // Fallback Mode Live Demo (GitHub Pages): selalu muat data/psda_data.json terbaru,
+  // lalu gabungkan perubahan lokal (LocalStorage) hanya bila lebih baru
+  let staticData = null;
   try {
-    const localRaw = localStorage.getItem(PSDA_DEMO_STORAGE_KEY);
-    if (localRaw) {
-      const parsed = JSON.parse(localRaw);
-      if (parsed && parsed.monitoringTMA) {
-        // Migrasi cache lama: perbarui koordinat kantor bila masih default lama
-        if (parsed.kontak && (!parsed.kontak.koordinat || ['-6.5976, 106.7915', '-6.597611, 106.791500'].includes(parsed.kontak.koordinat.trim()))) {
-          parsed.kontak.koordinat = '-6.600227, 106.791299';
-          parsed.kontak.koordinatDMS = '6°36\'0.8"S 106°47\'28.7"E';
-          try { localStorage.setItem(PSDA_DEMO_STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {}
-        }
-        return parsed;
-      }
-    }
-  } catch (_) {}
-
-  try {
-    const resJson = await fetch('data/psda_data.json', { cache: 'no-store' });
+    const resJson = await fetch(`data/psda_data.json?t=${Date.now()}`, { cache: 'no-store' });
     if (resJson.ok) {
-      const staticData = await resJson.json();
-      if (staticData && staticData.monitoringTMA) {
-        return await enrichWithLivePetaBencana(staticData);
+      const parsedStatic = await resJson.json();
+      if (parsedStatic && parsedStatic.monitoringTMA) {
+        staticData = parsedStatic;
       }
     }
   } catch (err) {
     console.error('Gagal memuat data fallback:', err);
+  }
+
+  try {
+    const localRaw = localStorage.getItem(PSDA_DEMO_STORAGE_KEY);
+    if (localRaw) {
+      const parsedLocal = JSON.parse(localRaw);
+      if (parsedLocal && parsedLocal.monitoringTMA) {
+        const staticEpoch = Number((staticData && staticData.tmaMeta && staticData.tmaMeta.lastExternalSyncEpoch) || 0);
+        const localEpoch = Number((parsedLocal.tmaMeta && parsedLocal.tmaMeta.lastExternalSyncEpoch) || 0);
+        if (!staticData || localEpoch > staticEpoch) {
+          return await enrichWithLivePetaBencana(parsedLocal);
+        }
+      }
+    }
+  } catch (_) {}
+
+  if (staticData) {
+    return await enrichWithLivePetaBencana(staticData);
   }
 
   return {

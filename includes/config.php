@@ -9,6 +9,9 @@
  * ==============================================================================
  */
 
+// Zona waktu resmi WIB (Asia/Jakarta) untuk seluruh pencatatan telemetri & tiket
+date_default_timezone_set('Asia/Jakarta');
+
 // Definisi Konstanta Path Folder & Berkas
 define('BASE_PATH', dirname(__DIR__));
 define('DATA_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'data');

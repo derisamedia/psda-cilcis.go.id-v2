@@ -31,6 +31,7 @@ jobs:
 
       - name: Compile PHP Views into Static HTML for GitHub Pages
         run: |
+          php -r 'require "api/tma_resmi.php"; syncOfficialTMAData(true);' || true
           mkdir -p _site
           php index.php > _site/index.html
           php admin.php > _site/admin.html
