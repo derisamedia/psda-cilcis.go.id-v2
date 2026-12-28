@@ -50,7 +50,7 @@ function formatDecimalToDMS(lat, lng) {
 
 function buildGoogleMaps3DUrl(lat, lng) {
   const dms = encodeURIComponent(formatDecimalToDMS(lat, lng)).replace(/%20/g, '+');
-  return `https://www.google.com/maps/place/${escapeHtml(dms)}/@${lat.toFixed(6)},${lng.toFixed(6)},165a,35y,352h,55t/data=!3m1!1e3`;
+  return `https://www.google.com/maps/place/${dms}/@${lat.toFixed(6)},${lng.toFixed(6)},165a,35y,352h,55t/data=!3m1!1e3`;
 }
 
 function buildGoogleMapsDirectionsUrl(lat, lng) {
@@ -71,7 +71,7 @@ function syncOfficeMapLinks() {
   setHref('kontakDirectionsLink', buildGoogleMapsDirectionsUrl(lat, lng));
   setHref('footerAlamatLink', url3d);
   const txt = document.getElementById('kontakKoordinatText');
-  if (txt) txt.textContent = `Koordinat: ${escapeHtml(dms)} (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
+  if (txt) txt.textContent = `Koordinat: ${dms} (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
   const footerTxt = document.getElementById('footerAlamatText');
   const k = (currentPSDAData && currentPSDAData.kontak) || {};
   if (footerTxt && k.alamat) footerTxt.textContent = k.alamat;
@@ -110,12 +110,28 @@ function buildOfficeFootprintGeoJSON(lat, lng) {
 }
 
 function copyOfficeCoordinates() {
-  const { lat, lng, dms } = getOfficeCoords();
-  const text = `${escapeHtml(dms)} (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
-  const done = () => showToast('Koordinat kantor disalin.', 'success');
+  const { lat, lng } = getOfficeCoords();
+  const text = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  const done = () => showToast(`Koordinat disalin: ${text}`, 'success');
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => showToast(text, 'info'));
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyText(text, done));
   } else {
+    fallbackCopyText(text, done);
+  }
+}
+
+function fallbackCopyText(text, onSuccess) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (onSuccess) onSuccess();
+  } catch (_) {
     showToast(text, 'info');
   }
 }
