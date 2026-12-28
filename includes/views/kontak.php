@@ -128,9 +128,9 @@
 
               <div class="flex items-center justify-between gap-3 flex-wrap text-[11px] text-slate-500">
                 <span>Geser untuk navigasi • Klik kanan / 2 jari untuk memutar sudut 3D</span>
-                <button type="button" onclick="copyOfficeCoordinates()" class="font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1">
-                  <i class="ph-bold ph-copy"></i><span>Salin koordinat</span>
-                </button>
+                <a id="kontakOpenGmapsBtn" href="https://www.google.com/maps/search/?api=1&query=-6.600227,106.791299" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1">
+                  <i class="ph-bold ph-map-pin"></i><span>Buka di Google Maps</span>
+                </a>
               </div>
             </div>
           </div>

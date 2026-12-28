@@ -69,6 +69,7 @@ function syncOfficeMapLinks() {
   const setHref = (id, href) => { const el = document.getElementById(id); if (el) el.href = href; };
   setHref('kontakMaps3DLink', url3d);
   setHref('kontakDirectionsLink', buildGoogleMapsDirectionsUrl(lat, lng));
+  setHref('kontakOpenGmapsBtn', `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`);
   setHref('footerAlamatLink', url3d);
   const txt = document.getElementById('kontakKoordinatText');
   if (txt) txt.textContent = `Koordinat: ${dms} (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
@@ -107,33 +108,6 @@ function buildOfficeFootprintGeoJSON(lat, lng) {
     type: 'FeatureCollection',
     features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }]
   };
-}
-
-function copyOfficeCoordinates() {
-  const { lat, lng } = getOfficeCoords();
-  const text = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  const done = () => showToast(`Koordinat disalin: ${text}`, 'success');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyText(text, done));
-  } else {
-    fallbackCopyText(text, done);
-  }
-}
-
-function fallbackCopyText(text, onSuccess) {
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (onSuccess) onSuccess();
-  } catch (_) {
-    showToast(text, 'info');
-  }
 }
 
 function loadOfficeGmapsIframe() {
