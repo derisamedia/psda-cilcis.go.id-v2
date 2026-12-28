@@ -12,10 +12,6 @@
               <i class="ph-bold ph-waves text-jabar-gold"></i>
               <span>Status TMA</span>
             </button>
-            <a href="webgis/index.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors">
-              <i class="ph-bold ph-arrows-out"></i>
-              <span>Layar Penuh</span>
-            </a>
           </div>
         </div>
 

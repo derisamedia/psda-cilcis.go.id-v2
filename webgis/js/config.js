@@ -43,7 +43,7 @@ window.KONFIG = {
       { id: 'pda',          nama: 'PDA', ket: 'Pos Duga Air' },
       { id: 'ch-satelit',   nama: 'CH Satelit' }
     ]},
-    { id: 'status-tma', ikon: 'chart', nama: 'STATUS TMA', jenis: 'aksi-status-tma', ket: 'Grafik hidrograf & status TMA real-time' },
+    { id: 'status-tma', ikon: 'chart', nama: 'STATUS TMA', jenis: 'aksi-status-tma', ket: 'Pantau status tinggi muka air real-time' },
     { id: 'irigasi', ikon: 'canal', nama: 'Irigasi', isi: [
       { id: 'bendung',          nama: 'Bendung' },
       { id: 'saluran-irigasi',  nama: 'Saluran Irigasi' },
