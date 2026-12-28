@@ -22,7 +22,7 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                 <span>Telemetri &amp; Hidrometri Real-Time</span>
               </div>
-              <h2 id="statusTmaModalTitle" class="text-lg sm:text-2xl font-black text-jabar-navy truncate">Status &amp; Grafik Tinggi Muka Air (TMA)</h2>
+              <h2 id="statusTmaModalTitle" class="text-lg sm:text-2xl font-black text-jabar-navy truncate">Status Tinggi Muka Air (TMA)</h2>
             </div>
             <button type="button" onclick="closeStatusTmaModal()" class="px-3.5 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm" aria-label="Tutup Status TMA">
               <i class="ph-bold ph-arrow-left text-sm"></i>
@@ -56,13 +56,6 @@
             <div id="tmaGrafikSection" class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 shadow-xl space-y-4 sm:space-y-5 relative overflow-hidden">
               <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500"></div>
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4">
-                <div>
-                  <h3 class="text-sm sm:text-lg font-black text-jabar-navy flex items-center gap-2">
-                    <i class="ph-bold ph-chart-line-up text-sky-600 text-lg sm:text-xl shrink-0"></i>
-                    <span>Hidrograf Fluktuasi Elevasi TMA Real-Time (6 Jam Terakhir)</span>
-                  </h3>
-                  <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Klik chip pos pantau untuk menampilkan/menyembunyikan kurva, atau sentuh/arahkan kursor pada grafik untuk melihat detail crosshair &amp; ambang Siaga 4.</p>
-                </div>
                 <div id="tmaChartLegend" class="flex flex-wrap items-center gap-2"></div>
               </div>
 

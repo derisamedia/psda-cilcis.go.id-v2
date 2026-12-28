@@ -82,7 +82,9 @@ async function fetchPSDAData() {
     const resJson = await fetch('data/psda_data.json', { cache: 'no-store' });
     if (resJson.ok) {
       const staticData = await resJson.json();
-      if (staticData && staticData.monitoringTMA) return staticData;
+      if (staticData && staticData.monitoringTMA) {
+        return await enrichWithLivePetaBencana(staticData);
+      }
     }
   } catch (err) {
     console.error('Gagal memuat data fallback:', err);
@@ -96,6 +98,56 @@ async function fetchPSDAData() {
     wilayahLayanan: [],
     berita: []
   };
+}
+
+/**
+ * Fallback telemetri real-time langsung dari PetaBencana.id Open API
+ * saat berjalan di hosting statis (GitHub Pages) tanpa backend PHP
+ */
+async function enrichWithLivePetaBencana(data) {
+  if (!data || !Array.isArray(data.monitoringTMA) || !data.monitoringTMA.length) return data;
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+    const res = await fetch('https://data.petabencana.id/floodgauges?admin=ID-JK&geoformat=geojson', {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (tid) clearTimeout(tid);
+    if (!res.ok) return data;
+    const geo = await res.json();
+    const features = (geo && geo.result && Array.isArray(geo.result.features)) ? geo.result.features : [];
+    if (!features.length) return data;
+
+    const kwMap = {
+      katulampa: ['katulampa'],
+      empang: ['empang', 'batu belah', 'cisadane'],
+      depok: ['depok', 'jembatan panus'],
+      bekasi: ['kali bekasi', 'bendung bekasi', 'bekasi']
+    };
+
+    data.monitoringTMA.forEach((pos) => {
+      const keys = kwMap[pos.id] || [String(pos.namaPos || '').toLowerCase()];
+      const match = features.find((f) => {
+        const name = String((f.properties && f.properties.gaugenameid) || '').toLowerCase();
+        return keys.some((k) => k && name.includes(k));
+      });
+      if (!match || !match.properties) return;
+      const obs = Array.isArray(match.properties.observations) ? match.properties.observations : [];
+      if (!obs.length) return;
+      const latest = obs[obs.length - 1];
+      const depthCm = Math.round(Number(latest.depth));
+      if (Number.isFinite(depthCm) && depthCm >= 0 && depthCm < 2000) {
+        pos.tinggi = depthCm;
+        pos.status = hitungStatusTMA(depthCm, pos.ambang).text.split(' - ')[0].replace(' (Aman)', '');
+        if (latest.observedatetime) pos.lastUpdate = latest.observedatetime;
+        pos.modeData = 'LIVE_PETABENCANA_OPEN_API';
+      }
+    });
+  } catch (_) {
+    // Abaikan bila offline atau timeout; tetap gunakan data statis
+  }
+  return data;
 }
 
 /**

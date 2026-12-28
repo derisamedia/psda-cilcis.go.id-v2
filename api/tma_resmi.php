@@ -526,12 +526,12 @@ function syncOfficialTMAData($force = false) {
     $data = readJsonFile(DATA_FILE, []);
     $registry = getOfficialStationRegistry();
 
-    // Periksa cache TTL (default 180 detik / 3 menit agar respons cepat & tidak membebani server pemerintah)
+    // Periksa cache TTL (default 45 detik agar otomatis update real-time saat website diakses/polling 60 detik)
     // Untuk permintaan publik dengan force=1, tetap terapkan jeda minimal 30 detik guna mencegah DoS keluar
     $lastSyncEpoch = isset($data['tmaMeta']['lastExternalSyncEpoch']) ? (int) $data['tmaMeta']['lastExternalSyncEpoch'] : 0;
     $cacheAge = time() - $lastSyncEpoch;
 
-    $minCooldown = ($force && isAdminLoggedIn()) ? 0 : ($force ? 30 : 180);
+    $minCooldown = ($force && isAdminLoggedIn()) ? 0 : ($force ? 30 : 45);
     if ($lastSyncEpoch > 0 && $cacheAge < $minCooldown && !empty($data['monitoringTMA'])) {
         return [
             'synced'    => false,

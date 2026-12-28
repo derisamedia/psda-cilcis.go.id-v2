@@ -60,13 +60,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof ensureOffice3DMapReady === 'function') ensureOffice3DMapReady();
   }, 120);
 
-  // 5. Polling otomatis ke server setiap 60 detik untuk sinkronisasi TMA & konten
+  // 5. Polling otomatis ke server setiap 60 detik untuk sinkronisasi TMA & konten real-time
   setInterval(async () => {
     const freshData = await fetchPSDAData();
     if (freshData && freshData.monitoringTMA && freshData.monitoringTMA.length) {
       currentPSDAData = freshData;
       renderTMACards();
       updateTMAChart();
+      try {
+        const frame = document.getElementById('webgisTmaFrame');
+        if (frame && frame.contentWindow) frame.contentWindow.postMessage('refresh-webgis-tma', '*');
+      } catch (_) {}
     }
   }, 60000);
 
