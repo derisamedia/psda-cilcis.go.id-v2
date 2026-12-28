@@ -55,15 +55,9 @@
       <div class="py-12 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div>
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <span class="text-xs font-bold text-sky-600 uppercase tracking-widest">Informasi Terkini</span>
-                <h3 class="text-xl font-black text-jabar-navy mt-1">Kabar & Publikasi PSDA</h3>
-              </div>
-              <button onclick="switchPublicView('berita')" class="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1">
-                <span>Lihat Semua Berita</span>
-                <i class="ph-bold ph-arrow-right"></i>
-              </button>
+            <div class="mb-6">
+              <span class="text-xs font-bold text-sky-600 uppercase tracking-widest">Informasi Terkini</span>
+              <h3 class="text-xl font-black text-jabar-navy mt-1">Kabar & Publikasi PSDA</h3>
             </div>
             
             <div id="berandaBeritaGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>

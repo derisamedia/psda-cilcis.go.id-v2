@@ -1,8 +1,25 @@
     <!-- VIEW 2: PETA & TMA (WEBGIS SUMBER DAYA AIR + STATUS & GRAFIK TMA)         -->
     <!-- ======================================================================= -->
     <section id="view-tma" class="view-panel bg-slate-50">
-      <div class="w-full px-2 sm:px-4 lg:px-6 py-2 sm:py-3">
-        <div class="w-full h-[calc(100dvh-7.5rem)] min-h-[500px] sm:min-h-[580px] lg:h-[calc(100dvh-6.5rem)] lg:min-h-[640px] relative bg-slate-100 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 shadow-md">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 space-y-3 sm:space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-xl font-black text-jabar-navy leading-snug">Data TMA, PCH &amp; Data Aset WS Ciliwung-Cisadane</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Peta interaktif jaringan pos hidrologi, irigasi, situ, batas wilayah, dan status tinggi muka air.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openStatusTmaModal()" class="px-3.5 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-colors">
+              <i class="ph-bold ph-waves text-jabar-gold"></i>
+              <span>Status TMA</span>
+            </button>
+            <a href="webgis/index.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors">
+              <i class="ph-bold ph-arrows-out"></i>
+              <span>Layar Penuh</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="w-full h-[calc(100dvh-13rem)] min-h-[500px] sm:min-h-[560px] lg:h-[calc(100dvh-12rem)] lg:min-h-[600px] relative bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 shadow-md">
           <iframe
             id="webgisTmaFrame"
             src="webgis/index.html?embed=1"
