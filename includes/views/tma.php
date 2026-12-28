@@ -18,10 +18,6 @@
         <div class="w-full min-h-full bg-slate-50 flex flex-col">
           <div class="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3 sticky top-0 z-20 shadow-sm">
             <div class="min-w-0">
-              <div class="flex items-center gap-2 text-sky-600 font-extrabold text-[11px] uppercase tracking-widest">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                <span>Telemetri &amp; Hidrometri Real-Time</span>
-              </div>
               <h2 id="statusTmaModalTitle" class="text-lg sm:text-2xl font-black text-jabar-navy truncate">Status Tinggi Muka Air (TMA)</h2>
             </div>
             <button type="button" onclick="closeStatusTmaModal()" class="px-3.5 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm" aria-label="Tutup Status TMA">
