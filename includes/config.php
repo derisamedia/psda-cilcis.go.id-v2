@@ -105,6 +105,10 @@ function readJsonFile($filePath, $fallback = []) {
     if ($content === false) {
         return $fallback;
     }
+    // Hapus UTF-8 BOM jika ada agar json_decode tidak gagal
+    if (strncmp($content, "\xEF\xBB\xBF", 3) === 0) {
+        $content = substr($content, 3);
+    }
     $decoded = json_decode($content, true);
     return is_array($decoded) ? $decoded : $fallback;
 }

@@ -594,7 +594,29 @@ function syncOfficialTMAData($force = false) {
     $nowIso = date('c');
 
     if (empty($data['monitoringTMA']) || !is_array($data['monitoringTMA'])) {
+        // Seed stasiun default dari registry agar monitoringTMA tidak pernah kosong
         $data['monitoringTMA'] = [];
+        foreach ($registry as $reg) {
+            $data['monitoringTMA'][] = [
+                'id'           => $reg['id'],
+                'kodeStasiun'  => $reg['kodeStasiun'],
+                'namaPos'      => $reg['namaPos'],
+                'sungai'       => $reg['sungai'],
+                'wilayah'      => $reg['wilayah'],
+                'koordinatPos' => $reg['koordinatPos'],
+                'tinggi'       => $reg['ambang']['normal'] ?? 50,
+                'debit'        => hitungEstimasiDebit($reg['id'], $reg['ambang']['normal'] ?? 50),
+                'status'       => 'Normal',
+                'kondisiCuaca' => 'Berawan',
+                'petugasPiket' => 'Telemetri AWLR',
+                'lastUpdate'   => $nowIso,
+                'sumberData'   => $reg['sumberData'],
+                'urlSumber'    => $reg['urlSumber'],
+                'ambang'       => $reg['ambang'],
+                'histori'      => [],
+                'historiWaktu' => []
+            ];
+        }
     }
 
     // Perkaya & perbarui setiap pos pantau dengan metadata resmi BBWS / DSDA

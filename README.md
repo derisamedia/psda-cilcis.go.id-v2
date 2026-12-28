@@ -9,6 +9,20 @@ Portal web resmi, interaktif, dan modular untuk **UPTD Pengelolaan Sumber Daya A
 
 ---
 
+## Panduan Cepat Cari & Edit File
+
+| Ingin Mengedit Apa? | File yang Dibuka |
+| :--- | :--- |
+| **Data Konten (Teks Hero, Kontak, Visi/Misi, Berita, TMA, Satpel)** | [`data/psda_data.json`](data/psda_data.json) (atau via Panel Admin CMS) |
+| **Tampilan Halaman Publik (Beranda, TMA, Profil, Wilayah, Layanan, Berita, Kontak)** | [`includes/views/`](includes/views/) (`beranda.php`, `tma.php`, `profil.php`, `wilayah.php`, `layanan.php`, `berita.php`, `kontak.php`) |
+| **Header / Menu Navigasi & Footer** | [`includes/header.php`](includes/header.php) & [`includes/footer.php`](includes/footer.php) |
+| **Gaya Warna & Animasi CSS** | [`css/style.css`](css/style.css) |
+| **Logika Halaman Publik (Slider, Grafik TMA, Peta 3D, Form Layanan)** | [`js/public/`](js/public/) (`beranda.js`, `tma.js`, `peta-kantor.js`, `layanan.js`, `berita.js`, `profil-wilayah.js`, `core.js`) |
+| **Panel Admin CMS (Tampilan & Logika)** | [`includes/admin_views/`](includes/admin_views/) & [`js/admin/`](js/admin/) |
+| **Backend API & Koneksi Database** | [`api/`](api/) & [`includes/db_config.php`](includes/db_config.php) |
+
+---
+
 ## 1. Ringkasan Teknologi & Arsitektur Sistem
 
 | Lapisan | Teknologi yang Digunakan |

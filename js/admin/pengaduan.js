@@ -319,10 +319,16 @@ async function loadNotifConfigCMS() {
     if (json.status === 'success' && json.data && json.data.config) {
       const cfg = json.data.config;
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      const setSecret = (id, hasVal) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = '';
+        el.placeholder = hasVal ? 'Tersimpan di server (isi jika ingin mengganti)' : 'Belum diisi';
+      };
       set('cfgAdminEmail', cfg.adminEmail || 'dissda@jabarprov.go.id');
-      set('cfgSmtpPassword', cfg.smtpAppPassword);
-      set('cfgFonnteToken', cfg.fonnteToken);
-      set('cfgTelegramToken', cfg.telegramBotToken);
+      setSecret('cfgSmtpPassword', cfg.hasSmtpAppPassword);
+      setSecret('cfgFonnteToken', cfg.hasFonnteToken);
+      setSecret('cfgTelegramToken', cfg.hasTelegramBotToken);
       set('cfgTelegramChatId', cfg.telegramChatId);
 
       const lblEmail = document.getElementById('labelAdminEmailActive');
