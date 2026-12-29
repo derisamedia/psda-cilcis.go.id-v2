@@ -194,6 +194,7 @@ function refreshAllViews() {
   renderHeroContent();
   initHeroSlider();
   renderTMACards();
+  if (typeof renderPCHPDAStats === 'function') renderPCHPDAStats();
   updateTMAChart();
   initProfilSlider();
   renderProfilOrganisasi();
