@@ -274,7 +274,7 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
      Garis putih tanpa isian, nama wilayah putih dengan tepi gelap agar terbaca di atas citra. */
   const geoAdm = L.geoJSON(window.DATA.admKabKota, {
     pane: 'pAdm',
-    style: { color: '#ffffff', weight: 1.2, opacity: .95, fill: false },
+    style: { color: '#ffffff', weight: 2.2, opacity: .95, fill: false },
     onEachFeature: (f, l) => {
       l.bindPopup(`<b>${f.properties.nama}</b><br>${f.properties.jenis}`);
       l.on('mouseover', () => l.setStyle({ weight: 2.5, opacity: 1 }));
@@ -1505,7 +1505,29 @@ formLogin.addEventListener('submit', (e) => {
     const legenda = { judul, isi: [{ warna, label: `${judul} (BIG)`, gelap: true }] };
     const dataLokal = (window.DATA || {})[dataKey];
     if (dataLokal && Array.isArray(dataLokal.features) && dataLokal.features.length) {
-      Fitur.daftar(idItem, L.geoJSON(dataLokal, opsi), true, legenda);
+      const geo = L.geoJSON(dataLokal, opsi);
+      const minZoomLabel = idItem === 'batas-kec' ? 11 : 13;
+      const clsLabel = idItem === 'batas-kec' ? 'label-kec' : 'label-desakel';
+      const labelGrup = L.layerGroup();
+      const labelMarkers = dataLokal.features.map((f) => {
+        const p = f.properties || {};
+        const nama = p.NAMOBJ || p.WADMKD || p.WADMKC || '';
+        if (!nama) return null;
+        const center = L.geoJSON(f).getBounds().getCenter();
+        return L.marker(center, {
+          interactive: false, keyboard: false,
+          icon: L.divIcon({ className: clsLabel, html: `<span>${esc(nama)}</span>`, iconSize: [0, 0] })
+        });
+      }).filter(Boolean);
+      const grup = L.layerGroup([geo, labelGrup]);
+      const aturLabel = () => {
+        const tampil = peta.hasLayer(grup) && peta.getZoom() >= minZoomLabel;
+        if (tampil && !labelGrup.getLayers().length) labelMarkers.forEach((m) => labelGrup.addLayer(m));
+        else if (!tampil && labelGrup.getLayers().length) labelGrup.clearLayers();
+      };
+      grup.on('add remove', aturLabel);
+      peta.on('zoomend', aturLabel);
+      Fitur.daftar(idItem, grup, true, legenda);
       return;
     }
     layerMalas({
