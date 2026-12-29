@@ -1565,6 +1565,6 @@ formLogin.addEventListener('submit', (e) => {
   });
   daftarBatasBIG({
     idItem: 'batas-desakel', judul: 'Batas Desa/Kelurahan', dataKey: 'admDesaKel', layanan: 'BATAS_DESAKEL_AR',
-    kolom: 'NAMOBJ,WADMKD,WADMKC,WADMKK,LUASWH', warna: '#4dd0e1', weight: 0.9, ketJenis: 'Desa / Kelurahan'
+    kolom: 'NAMOBJ,WADMKD,WADMKC,WADMKK,LUASWH', warna: '#ff80ab', weight: 0.9, ketJenis: 'Desa / Kelurahan'
   });
 })();
