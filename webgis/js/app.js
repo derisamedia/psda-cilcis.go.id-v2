@@ -1507,6 +1507,7 @@ formLogin.addEventListener('submit', (e) => {
   });
 
   /* ---------- Batas Kecamatan & Desa/Kelurahan (Data Lokal + Geoservice BIG Edisi Juni 2026) ---------- */
+  const isMobile = window.matchMedia('(max-width: 700px)').matches;
   const BIG_BATAS = 'https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/';
   const WHERE_BODEBEK = "WADMPR='Jawa Barat' AND WADMKK IN ('Bogor','Kota Bogor','Kota Depok','Bekasi','Kota Bekasi')";
   const kanvasAdm = L.canvas({ pane: 'pAdm', padding: 0.5 });
