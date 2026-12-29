@@ -32,7 +32,10 @@ window.KONFIG = {
      Item baru aktif setelah layernya didaftarkan lewat  Fitur.daftar(id, layer)  di js/app.js */
   menu: [
     { id: 'peta-dasar', ikon: 'layers', nama: 'Peta Dasar', buka: true, isi: [
-      { id: 'batas-adm', nama: 'Batas Administrasi' },
+      { id: 'batas-adm', nama: 'Batas Administrasi', ket: 'Kabupaten/Kota · BIG', isi: [
+        { id: 'batas-kec', nama: 'Batas Kecamatan', ket: 'Geoservice BIG' },
+        { id: 'batas-desakel', nama: 'Batas Desa/Kelurahan', ket: 'Geoservice BIG' }
+      ]},
       { id: 'wilayah-sungai', nama: 'Wilayah Sungai' },
       { id: 'batas-das',      nama: 'Batas DAS', ket: 'sumber: KLHK' },
       { id: 'sungai',         nama: 'Sungai' }

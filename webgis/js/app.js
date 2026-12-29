@@ -67,7 +67,8 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
     if (it.url) return `<div class="item"><a class="tautan-item" href="${it.url}" target="_blank" rel="noopener">${it.nama} ↗</a>${it.ket ? `<span class="ket">${it.ket}</span>` : ''}</div>`;
     const ada = !!layerTerdaftar[it.id];
     const ket = it.ket ? `<span class="ket">${it.ket}</span>` : '';
-    return `<div class="item${ada ? '' : ' mati'}"><label><input type="checkbox" data-layer="${it.id}"${ada ? '' : ' disabled'}><span>${it.nama}${ket}</span></label>${ada ? '' : '<span class="tag">Belum tersedia</span>'}</div>`;
+    const sub = Array.isArray(it.isi) && it.isi.length ? `<div class="sub-daftar">${it.isi.map(item).join('')}</div>` : '';
+    return `<div class="item${ada ? '' : ' mati'}"><label><input type="checkbox" data-layer="${it.id}"${ada ? '' : ' disabled'}><span>${it.nama}${ket}</span></label>${ada ? '' : '<span class="tag">Belum tersedia</span>'}</div>${sub}`;
   }
 
   function isiMenu(g) {
@@ -127,6 +128,15 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
     const id = t.dataset.layer, ly = layerTerdaftar[id];
     if (!ly) return;
     if (t.checked) ly.addTo(peta); else peta.removeLayer(ly);
+    const sub = t.closest('.item') && t.closest('.item').nextElementSibling;
+    if (sub && sub.classList.contains('sub-daftar')) {
+      sub.querySelectorAll('input[data-layer]').forEach((k) => {
+        const subLy = layerTerdaftar[k.dataset.layer];
+        if (!subLy || k.disabled) return;
+        k.checked = t.checked;
+        if (t.checked) subLy.addTo(peta); else peta.removeLayer(subLy);
+      });
+    }
     ringkas();
   });
 
@@ -1358,13 +1368,13 @@ formLogin.addEventListener('submit', (e) => {
   }
 
   /* layer yang baru dimuat saat pertama kali dicentang */
-  function layerMalas({ idItem, judul, muat, opsi, legenda }) {
+  function layerMalas({ idItem, judul, sumber = 'Satu Peta BIG', nyalaAwal = false, muat, opsi, legenda }) {
     const layer = L.geoJSON(null, opsi);
     let status = 'belum';
     layer.on('add', () => {
       if (status !== 'belum') return;
       status = 'memuat';
-      pesan(`${judul}: memuat data dari Satu Peta BIG…`);
+      pesan(`${judul}: memuat data dari ${sumber}…`);
       muat().then((gj) => {
         layer.addData(gj);
         status = 'siap';
@@ -1373,10 +1383,10 @@ formLogin.addEventListener('submit', (e) => {
       }).catch((e) => {
         status = 'belum';   // coba lagi saat dicentang ulang
         console.warn('Gagal memuat', idItem, e);
-        pesan(`${judul}: layanan Satu Peta BIG sedang tidak bisa diakses. Coba centang ulang nanti.`);
+        pesan(`${judul}: layanan ${sumber} sedang tidak bisa diakses. Coba centang ulang nanti.`);
       });
     });
-    Fitur.daftar(idItem, layer, false, legenda);
+    Fitur.daftar(idItem, layer, nyalaAwal, legenda);
   }
 
   /* ---------- RTRW: pola ruang Perda RTRW kabupaten/kota ---------- */
@@ -1470,5 +1480,46 @@ formLogin.addEventListener('submit', (e) => {
       }
     },
     legenda: { judul: 'Kawasan Hutan', isi: KELAS_HUTAN.map((k) => ({ warna: k.warna, label: k.label })) }
+  });
+
+  /* ---------- Batas Kecamatan & Desa/Kelurahan (Data Lokal + Geoservice BIG Edisi Juni 2026) ---------- */
+  const BIG_BATAS = 'https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/';
+  const WHERE_BODEBEK = "WADMPR='Jawa Barat' AND WADMKK IN ('Bogor','Kota Bogor','Kota Depok','Bekasi','Kota Bekasi')";
+  const daftarBatasBIG = ({ idItem, judul, dataKey, layanan, kolom, warna, dashArray, weight, ketJenis }) => {
+    const opsi = {
+      pane: 'pAdm',
+      style: { color: warna, weight, dashArray, opacity: 0.95, fill: true, fillColor: warna, fillOpacity: 0.01 },
+      onEachFeature: (f, l) => {
+        const p = f.properties || {};
+        const nama = p.NAMOBJ || p.WADMKD || p.WADMKC || judul;
+        const kab = p.WADMKK === 'Bogor' || p.WADMKK === 'Bekasi' ? `Kabupaten ${p.WADMKK}` : p.WADMKK;
+        l.bindPopup(`<b>${esc(nama)}</b>` + tabel([
+          ['Tingkat', ketJenis],
+          ['Kecamatan', p.WADMKC],
+          ['Kabupaten/Kota', kab],
+          ['Luas', ada(p.LUASWH) ? `${Number(p.LUASWH).toLocaleString('id-ID', { maximumFractionDigits: 2 })} km²` : null],
+          ['Sumber', 'Geoservice BIG (Batas Wilayah Juni 2026)']
+        ]));
+      }
+    };
+    const legenda = { judul, isi: [{ warna, label: `${judul} (BIG)`, gelap: true }] };
+    const dataLokal = (window.DATA || {})[dataKey];
+    if (dataLokal && Array.isArray(dataLokal.features) && dataLokal.features.length) {
+      Fitur.daftar(idItem, L.geoJSON(dataLokal, opsi), true, legenda);
+      return;
+    }
+    layerMalas({
+      idItem, judul, sumber: 'Geoservice BIG', nyalaAwal: true,
+      muat: () => ambilSemua(`${BIG_BATAS}${layanan}/MapServer/0`, WHERE_BODEBEK, kolom),
+      opsi, legenda
+    });
+  };
+  daftarBatasBIG({
+    idItem: 'batas-kec', judul: 'Batas Kecamatan', dataKey: 'admKecamatan', layanan: 'BATAS_KECAMATAN_AR',
+    kolom: 'NAMOBJ,WADMKC,WADMKK,LUASWH', warna: '#ffd54f', dashArray: '5 3', weight: 1.5, ketJenis: 'Kecamatan'
+  });
+  daftarBatasBIG({
+    idItem: 'batas-desakel', judul: 'Batas Desa/Kelurahan', dataKey: 'admDesaKel', layanan: 'BATAS_DESAKEL_AR',
+    kolom: 'NAMOBJ,WADMKD,WADMKC,WADMKK,LUASWH', warna: '#4dd0e1', dashArray: '2 2', weight: 1.0, ketJenis: 'Desa / Kelurahan'
   });
 })();
