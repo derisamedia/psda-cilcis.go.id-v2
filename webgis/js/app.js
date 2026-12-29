@@ -1091,11 +1091,13 @@ async function bacaShp(base, namaDI) {
     }
     return isi;
   }
+  const wsGeoms = ((window.DATA || {}).ws || { features: [] }).features.map((f) => f.geometry).filter(Boolean);
   const kab = ((window.DATA || {}).admKabKota || { features: [] }).features.map((f) => f.geometry);
-  const diBodebek = ([x, y]) => kab.some((g) => {
+  const dalamGeoms = (geoms, [x, y]) => geoms.some((g) => {
     const poli = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
     return poli.some((p) => dalamCincin(x, y, p[0]) && !p.slice(1).some((h) => dalamCincin(x, y, h)));
   });
+  const diWSCilcis = (pt) => (wsGeoms.length ? dalamGeoms(wsGeoms, pt) : dalamGeoms(kab, pt));
 
   function tabel(baris) {
     return '<table>' + baris.filter(([, v]) => ada(v))
@@ -1123,7 +1125,7 @@ async function bacaShp(base, namaDI) {
     }));
     const ok = hasil.filter((h) => h.status === 'fulfilled');
     if (!ok.length) throw hasil[0].reason;
-    return ok.flatMap((h) => h.value).filter((f) => diBodebek(f.geometry.coordinates));
+    return ok.flatMap((h) => h.value).filter((f) => diWSCilcis(f.geometry.coordinates));
   }
 
   function layerDSDA({ idItem, judul, nomor, warna, legenda, tambahanAwal }) {
@@ -1177,7 +1179,7 @@ async function bacaShp(base, namaDI) {
         }
       });
     });
-    Fitur.daftar(idItem, layer, false, legenda);
+    Fitur.daftar(idItem, layer, true, legenda);
   }
 
   /* ---------- TMA Real-Time (Katulampa, Empang, Depok, Bekasi) ---------- */
