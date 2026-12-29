@@ -85,6 +85,8 @@ body.embed-mode #tombol-menu-embed{display:inline-flex}
 .legenda .grup b{display:block;margin-bottom:3px;font-weight:600}
 .legenda .baris{display:flex;align-items:center;gap:8px;padding:1px 0}
 .legenda .kotak{width:14px;height:14px;border-radius:2px;border:2px solid;flex:none}
+.legenda .garis{width:22px;height:14px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex:none}
+.legenda .garis i{display:block;width:16px;height:0;border-top:2px solid}
 
 /* nama wilayah di peta */
 .label-wilayah{background:none;border:0;pointer-events:none}

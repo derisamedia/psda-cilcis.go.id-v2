@@ -111,7 +111,12 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
     const aktifIds = Array.from(document.querySelectorAll('#menu input[data-layer]:checked')).map((k) => k.dataset.layer);
     const grup = aktifIds.filter((id) => legendaLayer[id]).map((id) => {
       const lg = legendaLayer[id];
-      return `<div class="grup"><b>${lg.judul}</b>${lg.isi.map((r) => `<div class="baris"><span class="kotak${r.gelap ? ' gelap' : ''}" style="border-color:${r.warna};background:${r.gelap ? '#2b3a4a' : r.warna + '22'}"></span>${r.label}</div>`).join('')}</div>`;
+      return `<div class="grup"><b>${lg.judul}</b>${lg.isi.map((r) => {
+        const ikon = r.garis
+          ? `<span class="garis${r.gelap ? ' gelap' : ''}" style="background:${r.gelap ? '#2b3a4a' : 'transparent'}"><i style="border-top-color:${r.warna};border-top-width:${r.tebal || 2}px"></i></span>`
+          : `<span class="kotak${r.gelap ? ' gelap' : ''}" style="border-color:${r.warna};background:${r.gelap ? '#2b3a4a' : r.warna + '22'}"></span>`;
+        return `<div class="baris">${ikon}${r.label}</div>`;
+      }).join('')}</div>`;
     });
     kotak.hidden = !grup.length;
     kotak.classList.toggle('lipat', legendaLipat);
@@ -289,7 +294,7 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
   const admKabKota = L.layerGroup([geoAdm].concat(labelAdm));
   Fitur.daftar('batas-adm', admKabKota, true, {
     judul: 'Batas Administrasi',
-    isi: [{ warna: '#ffffff', label: 'Batas kabupaten/kota', gelap: true }]
+    isi: [{ garis: true, warna: '#ffffff', tebal: 2.2, label: 'Batas Kabupaten/Kota', gelap: true }]
   });
   batasAwal = geoAdm.getBounds();
   peta.fitBounds(batasAwal);
@@ -1502,7 +1507,7 @@ formLogin.addEventListener('submit', (e) => {
         ]));
       }
     };
-    const legenda = { judul, isi: [{ warna, label: `${judul} (BIG)`, gelap: true }] };
+    const legenda = { judul, isi: [{ garis: true, warna, tebal: weight, label: `${judul} (BIG)`, gelap: true }] };
     const dataLokal = (window.DATA || {})[dataKey];
     if (dataLokal && Array.isArray(dataLokal.features) && dataLokal.features.length) {
       const geo = L.geoJSON(dataLokal, opsi);
