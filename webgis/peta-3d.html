@@ -143,7 +143,9 @@
     <div class="pilih" id="pilihDasar"></div>
 
     <h2>Layer</h2>
-    <label class="cek"><input type="checkbox" data-layer="batas" checked><i style="background:#fff;box-shadow:0 0 0 1.5px #39444c"></i>Batas kabupaten/kota</label>
+    <label class="cek"><input type="checkbox" data-layer="batas" checked><i style="height:3px;background:#fff;box-shadow:0 0 0 1px #39444c"></i>Batas kabupaten/kota</label>
+    <label class="cek"><input type="checkbox" data-layer="batas-kec" checked><i style="height:2px;background:#ffd54f;box-shadow:0 0 0 1px #39444c"></i>Batas kecamatan</label>
+    <label class="cek"><input type="checkbox" data-layer="batas-desakel" checked><i style="height:2px;background:#ff80ab;box-shadow:0 0 0 1px #39444c"></i>Batas desa/kelurahan</label>
     <label class="cek"><input type="checkbox" data-layer="ws"><i style="background:#b026e8"></i>Wilayah Sungai</label>
     <label class="cek"><input type="checkbox" data-layer="das"><i style="background:linear-gradient(90deg,#ffb74d,#aed581,#ba68c8)"></i>Batas DAS</label>
     <label class="cek"><input type="checkbox" data-layer="sungai" checked><i style="background:#29b6f6"></i>Sungai (orde 1–3)</label>
@@ -176,6 +178,8 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"></script>
   <script src="data/batas-kabkota.js?v=20261229-batas-big"></script>
+  <script src="data/batas-kecamatan.js?v=20261229-batas-big"></script>
+  <script src="data/batas-desakel.js?v=20261229-batas-big"></script>
   <script src="data/ws.js"></script>
   <script src="data/das.js"></script>
   <script src="data/sungai.js"></script>
@@ -330,7 +334,7 @@
     }
 
     // layer yang dicentang di panel (dipakai juga saat layer baru selesai dimuat)
-    const KELOMPOK = { batas: ['batas-halo', 'batas'], ws: ['ws'], das: ['das-isi', 'das-garis'], sungai: ['sungai'], situ: ['situ'], bayangan: ['bayangan'] };
+    const KELOMPOK = { batas: ['batas-halo', 'batas'], 'batas-kec': ['batas-kec'], 'batas-desakel': ['batas-desakel'], ws: ['ws'], das: ['das-isi', 'das-garis'], sungai: ['sungai'], situ: ['situ'], bayangan: ['bayangan'] };
     const tampilkah = (grup) => { const c = document.querySelector(`input[data-layer="${grup}"]`); return !c || c.checked ? 'visible' : 'none'; };
     // layer baru selalu diletakkan di bawah topeng wilayah (bila topeng sudah ada)
     const tambahLayer = (grup, def) => peta.addLayer({ ...def, layout: { ...(def.layout || {}), visibility: tampilkah(grup) } }, peta.getLayer('topeng') ? 'topeng' : undefined);
@@ -372,11 +376,19 @@
         tambahLayer('ws', { id: 'ws', type: 'line', source: 'ws', paint: { 'line-color': '#b026e8', 'line-width': 2.5 } });
       }
 
-      // ---- Batas kabupaten/kota ----
+      // ---- Batas kabupaten/kota, kecamatan, & desa/kelurahan ----
+      if (D.admDesaKel) {
+        peta.addSource('batas-desakel', { type: 'geojson', data: D.admDesaKel });
+        tambahLayer('batas-desakel', { id: 'batas-desakel', type: 'line', source: 'batas-desakel', paint: { 'line-color': '#ff80ab', 'line-width': 0.9, 'line-opacity': 0.9 } });
+      }
+      if (D.admKecamatan) {
+        peta.addSource('batas-kec', { type: 'geojson', data: D.admKecamatan });
+        tambahLayer('batas-kec', { id: 'batas-kec', type: 'line', source: 'batas-kec', paint: { 'line-color': '#ffd54f', 'line-width': 1.4, 'line-opacity': 0.95 } });
+      }
       if (D.admKabKota) {
         peta.addSource('batas', { type: 'geojson', data: D.admKabKota });
         tambahLayer('batas', { id: 'batas-halo', type: 'line', source: 'batas', paint: { 'line-color': '#22303a', 'line-width': 4.5, 'line-opacity': 0.55 } });
-        tambahLayer('batas', { id: 'batas', type: 'line', source: 'batas', paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [4, 2] } });
+        tambahLayer('batas', { id: 'batas', type: 'line', source: 'batas', paint: { 'line-color': '#ffffff', 'line-width': 2.2 } });
       }
 
       // ---- Sungai orde 1–3 (warna sama dengan peta 2D) ----
@@ -514,7 +526,14 @@
     document.querySelectorAll('#pilihDasar button').forEach((t) => t.addEventListener('click', () => pilihDasar(t.dataset.id)));
 
     document.querySelectorAll('input[data-layer]').forEach((c) => c.addEventListener('change', () => {
-      KELOMPOK[c.dataset.layer].forEach((id) => { if (peta.getLayer(id)) peta.setLayoutProperty(id, 'visibility', c.checked ? 'visible' : 'none'); });
+      const setVis = (k, nyala) => KELOMPOK[k].forEach((id) => { if (peta.getLayer(id)) peta.setLayoutProperty(id, 'visibility', nyala ? 'visible' : 'none'); });
+      setVis(c.dataset.layer, c.checked);
+      if (c.dataset.layer === 'batas') {
+        ['batas-kec', 'batas-desakel'].forEach((sub) => {
+          const el = document.querySelector(`input[data-layer="${sub}"]`);
+          if (el) { el.checked = c.checked; setVis(sub, c.checked); }
+        });
+      }
     }));
 
     const geser = document.getElementById('kelipatan');
