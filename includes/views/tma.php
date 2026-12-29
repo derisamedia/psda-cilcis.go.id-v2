@@ -1,97 +1,126 @@
-    <!-- VIEW 2: PETA & TMA (WEBGIS SUMBER DAYA AIR + STATUS & GRAFIK TMA)         -->
+    <!-- VIEW 2: DATA TMA, PCH, PDA REAL-TIME & GRAFIK + POPUP PETA WEBGIS      -->
     <!-- ======================================================================= -->
     <section id="view-tma" class="view-panel bg-slate-50">
-      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 space-y-3 sm:space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200/90 px-4 sm:px-6 py-3.5 sm:py-4 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
+
+        <!-- Header Ringkas + Tombol Pop Up Tampilkan Peta -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 px-4 sm:px-6 py-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div class="min-w-0">
-            <h2 class="text-base sm:text-xl font-black text-jabar-navy leading-snug">Data TMA, PCH &amp; Data Aset WS Ciliwung-Cisadane</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Peta interaktif jaringan pos hidrologi, irigasi, situ, batas wilayah, dan status tinggi muka air.</p>
+            <h2 class="text-base sm:text-xl font-black text-jabar-navy leading-snug">Data TMA, PCH &amp; PDA WS Ciliwung-Cisadane</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Pemantauan tinggi muka air (TMA), pos curah hujan (PCH), pos duga air (PDA), dan grafik historis real-time.</p>
           </div>
-        </div>
-
-        <div class="w-full h-[calc(100dvh-13rem)] min-h-[500px] sm:min-h-[560px] lg:h-[calc(100dvh-12rem)] lg:min-h-[600px] relative bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 shadow-md">
-          <iframe
-            id="webgisTmaFrame"
-            src="webgis/index.html?embed=1&v=20261229-batas-big-13"
-            class="w-full h-full border-0 block"
-            title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
-            allowfullscreen>
-          </iframe>
-        </div>
-      </div>
-
-      <!-- Fullscreen Status & Grafik TMA Real-Time (Dibuka dari Layer "STATUS TMA") -->
-      <div id="statusTmaModal" class="fixed inset-0 z-50 hidden bg-slate-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="statusTmaModalTitle">
-        <div class="w-full min-h-full bg-slate-50 flex flex-col">
-          <div class="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3 sticky top-0 z-20 shadow-sm">
-            <div class="min-w-0">
-              <h2 id="statusTmaModalTitle" class="text-lg sm:text-2xl font-black text-jabar-navy truncate">Status Tinggi Muka Air (TMA)</h2>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+            <div class="bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] flex items-center gap-1.5">
+              <i class="ph-bold ph-clock-countdown text-amber-500 shrink-0"></i>
+              <span id="tmaSyncTime" class="font-bold text-slate-800 tabular-nums">14:00:00 WIB</span>
             </div>
-            <button type="button" onclick="closeStatusTmaModal()" class="px-3.5 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm" aria-label="Tutup Status TMA">
-              <i class="ph-bold ph-arrow-left text-sm"></i>
-              <span>Kembali ke Peta</span>
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <span>Real-Time</span>
+            </div>
+            <button type="button" onclick="refreshTMADataManual()" class="px-3 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-jabar-navy border border-slate-200 text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all" title="Muat Ulang Data Terkini">
+              <i class="ph-bold ph-arrows-clockwise text-sm text-sky-600"></i>
+              <span>Segarkan</span>
+            </button>
+            <button type="button" onclick="openWebgisMapModal()" class="px-3.5 sm:px-4 py-2 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/50 text-xs font-bold shadow-md flex items-center gap-1.5 transition-all">
+              <i class="ph-bold ph-map-trifold text-sm text-jabar-gold"></i>
+              <span>Tampilkan Peta</span>
             </button>
           </div>
+        </div>
 
-          <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 flex-1">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-4">
-              <p class="text-slate-500 text-xs sm:text-sm max-w-2xl">Data elevasi air terintegrasi dari seluruh pos pantau utama WS Ciliwung-Cisadane untuk peringatan dini banjir.</p>
-              <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
-                <div class="bg-white px-3 py-2 rounded-xl sm:rounded-2xl border border-slate-200 text-[11px] sm:text-xs flex items-center justify-center sm:justify-start gap-1.5 shadow-sm min-h-[40px]">
-                  <i class="ph-bold ph-clock-countdown text-amber-500 shrink-0"></i>
-                  <span class="text-slate-500">Waktu:</span>
-                  <span id="tmaSyncTime" class="font-bold text-slate-800 tabular-nums">14:00:00 WIB</span>
-                </div>
-                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl sm:rounded-2xl text-[11px] font-bold flex items-center justify-center sm:justify-start gap-1.5 min-h-[40px]">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                  <span>Auto-Refresh</span>
-                </div>
-                <button type="button" onclick="refreshTMADataManual()" class="col-span-2 sm:col-span-1 px-4 py-2 rounded-xl sm:rounded-2xl bg-jabar-navy hover:bg-jabar-blue text-white border border-jabar-gold/40 text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all min-h-[40px]" title="Muat Ulang Data TMA Terkini">
-                  <i class="ph-bold ph-arrows-clockwise text-sm text-jabar-gold"></i>
-                  <span>Segarkan Data</span>
-                </button>
-              </div>
+        <!-- Kartu TMA Real-Time (Katulampa, Empang, Depok, Kali Bekasi) -->
+        <div id="tmaCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6"></div>
+
+        <!-- Visualisasi Historis TMA Modern & Smooth (Chart.js) -->
+        <div id="tmaGrafikSection" class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 shadow-lg space-y-4 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500"></div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-jabar-navy">Grafik Tren Tinggi Muka Air (TMA)</h3>
+              <p class="text-[11px] text-slate-500">Klik nama pos pada legenda untuk menampilkan atau menyembunyikan garis grafik.</p>
             </div>
+            <div id="tmaChartLegend" class="flex flex-wrap items-center gap-2"></div>
+          </div>
 
-            <div id="tmaCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6"></div>
+          <div class="h-60 sm:h-80 lg:h-96 w-full relative">
+            <canvas id="tmaChartCanvas"></canvas>
+          </div>
+        </div>
 
-            <!-- Visualisasi Historis TMA Modern & Smooth (Chart.js) -->
-            <div id="tmaGrafikSection" class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 shadow-xl space-y-4 sm:space-y-5 relative overflow-hidden">
-              <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500"></div>
-              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-4">
-                <div id="tmaChartLegend" class="flex flex-wrap items-center gap-2"></div>
-              </div>
-
-              <div class="h-64 sm:h-80 lg:h-96 w-full relative">
-                <canvas id="tmaChartCanvas"></canvas>
-              </div>
+        <!-- Data Pos Curah Hujan (PCH) & Pos Duga Air (PDA) WS Ciliwung-Cisadane -->
+        <div id="pchPdaSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-jabar-navy">Jaringan Pos Curah Hujan (PCH) &amp; Pos Duga Air (PDA)</h3>
+              <p class="text-[11px] text-slate-500">Sebaran stasiun hidrologi aktif di Wilayah Sungai Ciliwung-Cisadane (BBWS &amp; UPTD PSDA).</p>
             </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+              <button type="button" onclick="filterPchPdaTab('semua')" data-pchpda-tab="semua" class="px-3 py-1 rounded-lg text-xs font-bold bg-jabar-navy text-white transition-all">Semua</button>
+              <button type="button" onclick="filterPchPdaTab('pch')" data-pchpda-tab="pch" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">PCH</button>
+              <button type="button" onclick="filterPchPdaTab('pda')" data-pchpda-tab="pda" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all">PDA</button>
+            </div>
+          </div>
 
-            <!-- Legend Ambang Batas Siaga Banjir -->
-            <div id="tmaSiagaSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-3 sm:space-y-4">
-              <h4 class="text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-wider">Kriteria Status Siaga Banjir Bendung Katulampa (Batas Elevasi):</h4>
-              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
-                <div class="p-3 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-                  <span class="font-black text-sm block">Normal</span>
-                  <span class="text-[11px] text-emerald-600">&le; 50 cm (Aman)</span>
-                </div>
-                <div class="p-3 rounded-xl sm:rounded-2xl bg-sky-50 border border-sky-200 text-sky-800">
-                  <span class="font-black text-sm block">Siaga 4</span>
-                  <span class="text-[11px] text-sky-600">51 - 80 cm</span>
-                </div>
-                <div class="p-3 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-200 text-amber-800">
-                  <span class="font-black text-sm block">Siaga 3</span>
-                  <span class="text-[11px] text-amber-600">81 - 150 cm</span>
-                </div>
-                <div class="p-3 rounded-xl sm:rounded-2xl bg-rose-50 border border-rose-200 text-rose-800">
-                  <span class="font-black text-sm block">Siaga 2 / 1</span>
-                  <span class="text-[11px] text-rose-600">&gt; 150 cm (Bahaya)</span>
-                </div>
-              </div>
+          <div id="pchPdaCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+        </div>
+
+        <!-- Legend Ambang Batas Siaga Banjir -->
+        <div id="tmaSiagaSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-3">
+          <h4 class="text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-wider">Kriteria Status Siaga Banjir Bendung Katulampa (Batas Elevasi):</h4>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
+            <div class="p-3 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+              <span class="font-black text-sm block">Normal</span>
+              <span class="text-[11px] text-emerald-600">&le; 50 cm (Aman)</span>
+            </div>
+            <div class="p-3 rounded-xl sm:rounded-2xl bg-sky-50 border border-sky-200 text-sky-800">
+              <span class="font-black text-sm block">Siaga 4</span>
+              <span class="text-[11px] text-sky-600">51 - 80 cm</span>
+            </div>
+            <div class="p-3 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-200 text-amber-800">
+              <span class="font-black text-sm block">Siaga 3</span>
+              <span class="text-[11px] text-amber-600">81 - 150 cm</span>
+            </div>
+            <div class="p-3 rounded-xl sm:rounded-2xl bg-rose-50 border border-rose-200 text-rose-800">
+              <span class="font-black text-sm block">Siaga 2 / 1</span>
+              <span class="text-[11px] text-rose-600">&gt; 150 cm (Bahaya)</span>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Popup Modal Peta WebGIS Interaktif -->
+      <div id="webgisMapModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 p-2 sm:p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="webgisMapModalTitle">
+        <div class="w-full h-full max-w-[1600px] bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col">
+          <div class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
+              <h3 id="webgisMapModalTitle" class="text-sm sm:text-base font-black text-jabar-navy truncate">Peta Interaktif WebGIS WS Ciliwung-Cisadane</h3>
+              <p class="text-[10px] sm:text-xs text-slate-500 truncate">Jaringan pos hidrologi (TMA, PCH, PDA), irigasi, situ, dan batas wilayah.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="webgis/peta-3d.html" target="_blank" rel="noopener" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-jabar-navy text-[11px] sm:text-xs font-bold flex items-center gap-1 transition-colors">
+                <i class="ph-bold ph-cube text-sm"></i>
+                <span class="hidden sm:inline">Peta 3D</span>
+              </a>
+              <button type="button" onclick="closeWebgisMapModal()" class="px-3 sm:px-3.5 py-1.5 rounded-xl bg-jabar-navy hover:bg-jabar-blue text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm" aria-label="Tutup Peta">
+                <i class="ph-bold ph-x text-sm"></i>
+                <span>Tutup Peta</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex-1 bg-slate-100 relative">
+            <iframe
+              id="webgisTmaFrame"
+              data-src="webgis/index.html?embed=1&v=20261229-batas-big-14"
+              class="w-full h-full border-0 block"
+              title="WebGIS Sumber Daya Air UPTD PSDA WS Ciliwung-Cisadane"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      </div>
+
+      <script src="webgis/data/pos-hidrologi.js?v=20261229-batas-big-14"></script>
     </section>
 
     <!-- ======================================================================= -->
