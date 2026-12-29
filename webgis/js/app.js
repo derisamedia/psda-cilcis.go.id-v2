@@ -1488,7 +1488,7 @@ formLogin.addEventListener('submit', (e) => {
   const daftarBatasBIG = ({ idItem, judul, dataKey, layanan, kolom, warna, dashArray, weight, ketJenis }) => {
     const opsi = {
       pane: 'pAdm',
-      style: { color: warna, weight, dashArray, opacity: 0.95, fill: true, fillColor: warna, fillOpacity: 0.01 },
+      style: { color: warna, weight, opacity: 0.95, fill: false },
       onEachFeature: (f, l) => {
         const p = f.properties || {};
         const nama = p.NAMOBJ || p.WADMKD || p.WADMKC || judul;
@@ -1538,10 +1538,10 @@ formLogin.addEventListener('submit', (e) => {
   };
   daftarBatasBIG({
     idItem: 'batas-kec', judul: 'Batas Kecamatan', dataKey: 'admKecamatan', layanan: 'BATAS_KECAMATAN_AR',
-    kolom: 'NAMOBJ,WADMKC,WADMKK,LUASWH', warna: '#ffd54f', dashArray: '5 3', weight: 1.5, ketJenis: 'Kecamatan'
+    kolom: 'NAMOBJ,WADMKC,WADMKK,LUASWH', warna: '#ffd54f', weight: 1.4, ketJenis: 'Kecamatan'
   });
   daftarBatasBIG({
     idItem: 'batas-desakel', judul: 'Batas Desa/Kelurahan', dataKey: 'admDesaKel', layanan: 'BATAS_DESAKEL_AR',
-    kolom: 'NAMOBJ,WADMKD,WADMKC,WADMKK,LUASWH', warna: '#4dd0e1', dashArray: '2 2', weight: 1.0, ketJenis: 'Desa / Kelurahan'
+    kolom: 'NAMOBJ,WADMKD,WADMKC,WADMKK,LUASWH', warna: '#4dd0e1', weight: 0.9, ketJenis: 'Desa / Kelurahan'
   });
 })();
