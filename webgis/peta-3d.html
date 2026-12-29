@@ -435,13 +435,13 @@
         peta.addSource('batas-desakel', { type: 'geojson', data: D.admDesaKel });
         peta.addSource('batas-desakel-label', { type: 'geojson', data: buatTitikLabel(D.admDesaKel, (p) => p.NAMOBJ || p.WADMKD || p.WADMKC) });
         tambahLayer('batas-desakel', { id: 'batas-desakel', type: 'line', source: 'batas-desakel', paint: { 'line-color': '#ff80ab', 'line-width': 0.9, 'line-opacity': 0.9 } });
-        tambahLabel('batas-desakel', 'batas-desakel-label', 'batas-desakel-label', '#ff80ab', 10, 13);
+        tambahLabel('batas-desakel', 'batas-desakel-label', 'batas-desakel-label', '#ff80ab', 10, 12);
       }
       if (D.admKecamatan) {
         peta.addSource('batas-kec', { type: 'geojson', data: D.admKecamatan });
         peta.addSource('batas-kec-label', { type: 'geojson', data: buatTitikLabel(D.admKecamatan, (p) => p.NAMOBJ || p.WADMKC) });
         tambahLayer('batas-kec', { id: 'batas-kec', type: 'line', source: 'batas-kec', paint: { 'line-color': '#ffd54f', 'line-width': 1.4, 'line-opacity': 0.95 } });
-        tambahLabel('batas-kec', 'batas-kec-label', 'batas-kec-label', '#ffe082', 11, 11);
+        tambahLabel('batas-kec', 'batas-kec-label', 'batas-kec-label', '#ffe082', 11, 10);
       }
       if (D.admKabKota) {
         peta.addSource('batas', { type: 'geojson', data: D.admKabKota });

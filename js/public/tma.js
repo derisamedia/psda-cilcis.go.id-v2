@@ -389,7 +389,7 @@ function ensureWebGISTMAReady() {
   const frame = document.getElementById('webgisTmaFrame');
   if (!frame) return;
   if (!frame.getAttribute('src')) {
-    frame.setAttribute('src', 'webgis/index.html?embed=1&v=20261229-batas-big-10');
+    frame.setAttribute('src', 'webgis/index.html?embed=1&v=20261229-batas-big-11');
   }
   try {
     if (frame.contentWindow) {

@@ -1547,7 +1547,7 @@ formLogin.addEventListener('submit', (e) => {
     const dataLokal = (window.DATA || {})[dataKey];
     if (dataLokal && Array.isArray(dataLokal.features) && dataLokal.features.length) {
       const geo = L.geoJSON(dataLokal, opsi);
-      const minZoomLabel = idItem === 'batas-kec' ? 11 : 13;
+      const minZoomLabel = idItem === 'batas-kec' ? 10 : 12;
       const clsLabel = idItem === 'batas-kec' ? 'label-kec' : 'label-desakel';
       const labelGrup = L.layerGroup();
       const labelMarkers = dataLokal.features.map((f) => {
