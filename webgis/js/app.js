@@ -1110,7 +1110,7 @@ async function bacaShp(base, namaDI) {
       const url = `${DSDA}${n}/query?where=1%3D1&geometry=106.39,-6.80,107.30,-5.90&geometryType=esriGeometryEnvelope&inSR=4326`
         + '&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=json';
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 30000);
+      const t = setTimeout(() => ctrl.abort(), 8000);
       const r = await fetch(url, { signal: ctrl.signal });
       clearTimeout(t);
       const j = await r.json();
@@ -1147,23 +1147,34 @@ async function bacaShp(base, namaDI) {
         }
         const nama = p.NAMOBJ || p.NAMA || p.nama || judul;
         l.bindTooltip(esc(nama), { sticky: true });
-        l.bindPopup(`<b>${esc(nama)}</b><br><small>${esc(judul)} · Dinas SDA Jawa Barat</small>`
+        l.bindPopup(`<b>${esc(nama)}</b><br><small>${esc(judul)} · ${esc(p.Sumber || 'Dinas SDA Jawa Barat')}</small>`
           + tabel(Object.entries(p).filter(([k]) => k !== 'NAMOBJ')));
       }
     });
-    if (tambahanAwal) layer.addData(tambahanAwal);
+    const adaAwal = Array.isArray(tambahanAwal) ? tambahanAwal : (tambahanAwal ? [tambahanAwal] : []);
+    let jumlahLokal = 0;
+    adaAwal.forEach((fc) => {
+      if (fc && Array.isArray(fc.features) && fc.features.length) {
+        layer.addData(fc);
+        jumlahLokal += fc.features.length;
+      }
+    });
     let dimuat = false;
     layer.on('add', () => {
       if (dimuat) return;
       dimuat = true;
       ambilDSDA(nomor).then((fitur) => {
-        layer.addData({ type: 'FeatureCollection', features: fitur });
+        if (fitur.length) layer.addData({ type: 'FeatureCollection', features: fitur });
         console.log(idItem, '→', fitur.length, 'titik dari Dinas SDA Jabar');
-        if (!fitur.length) pesan(`${judul}: layanan Dinas SDA Jabar tidak mengembalikan titik di Bodebek.`);
+        if (!fitur.length && !jumlahLokal) pesan(`${judul}: layanan Dinas SDA Jabar tidak mengembalikan titik di Bodebek.`);
       }).catch((e) => {
-        dimuat = false;   // coba lagi saat dicentang ulang
+        dimuat = false;
         console.warn('Gagal memuat', idItem, e);
-        pesan(`${judul}: server Dinas SDA Jawa Barat sedang tidak bisa diakses. Coba centang ulang nanti.`);
+        if (jumlahLokal) {
+          pesan(`${judul}: menampilkan ${jumlahLokal} pos (BBWS/UPTD). Server ArcGIS DSDA Jabar sedang offline.`);
+        } else {
+          pesan(`${judul}: server Dinas SDA Jawa Barat sedang tidak bisa diakses. Coba centang ulang nanti.`);
+        }
       });
     });
     Fitur.daftar(idItem, layer, false, legenda);
@@ -1240,19 +1251,21 @@ async function bacaShp(base, namaDI) {
   /* ---------- PCH ---------- */
   layerDSDA({
     idItem: id('PCH', 'pch'), judul: 'Pos Curah Hujan', nomor: [4, 8, 6], warna: '#0b6fb8',
-    legenda: { judul: 'Pos Curah Hujan (PCH)', isi: [{ warna: '#0b6fb8', label: 'Pos curah hujan Dinas SDA Jabar' }] }
+    tambahanAwal: (window.DATA || {}).posPCH,
+    legenda: { judul: 'Pos Curah Hujan (PCH)', isi: [{ warna: '#0b6fb8', label: 'Pos curah hujan (BBWS / DSDA Jabar)' }] }
   });
 
-  /* ---------- PDA: 2 pos acuan Ciliwung (data lokal) + pos Dinas SDA Jabar ---------- */
+  /* ---------- PDA: 2 pos acuan Ciliwung (data lokal) + pos BBWS/UPTD + pos Dinas SDA Jabar ---------- */
   const PDA_CILIWUNG = { type: 'FeatureCollection', features: [
     { type: 'Feature', properties: { _lokal: true, id_pos: 'PDA-KTL', nama_pos: 'Bendung Katulampa', sungai: 'Ciliwung', wilayah: 'Kel. Katulampa, Kec. Bogor Timur, Kota Bogor', siaga3_cm: 80, siaga2_cm: 150, siaga1_cm: 200, ketelitian: 'perkiraan (±500 m), periksa di peta satelit', sumber_batas: 'BPBD DKI Jakarta (dikutip media)' }, geometry: { type: 'Point', coordinates: [106.837, -6.633] } },
     { type: 'Feature', properties: { _lokal: true, id_pos: 'PDA-DPK', nama_pos: 'Pos Pantau Depok (Jembatan Panus)', sungai: 'Ciliwung', wilayah: 'Kec. Pancoran Mas, Kota Depok', siaga3_cm: 200, siaga2_cm: 270, siaga1_cm: 350, ketelitian: 'koordinat Jembatan Panus (Wikipedia)', sumber_batas: 'BPBD DKI Jakarta (dikutip media)' }, geometry: { type: 'Point', coordinates: [106.83139, -6.40039] } }
   ] };
   layerDSDA({
-    idItem: id('PDA', 'pda'), judul: 'Pos Duga Air', nomor: [9, 13, 11], warna: '#13a3b8', tambahanAwal: PDA_CILIWUNG,
+    idItem: id('PDA', 'pda'), judul: 'Pos Duga Air', nomor: [9, 13, 11], warna: '#13a3b8',
+    tambahanAwal: [PDA_CILIWUNG, (window.DATA || {}).posPDA],
     legenda: { judul: 'Pos Duga Air (PDA)', isi: [
       { warna: '#0b3d5c', label: 'Pos acuan Ciliwung (Katulampa, Depok)' },
-      { warna: '#13a3b8', label: 'Pos duga air Dinas SDA Jabar' }
+      { warna: '#13a3b8', label: 'Pos duga air (BBWS / DSDA Jabar)' }
     ] }
   });
 
