@@ -3,7 +3,8 @@
   'use strict';
   const K = window.KONFIG;
 
-  const peta = L.map('peta', { minZoom: K.peta.zoomMin, maxZoom: K.peta.zoomMaks })
+  const isMobile = window.matchMedia('(max-width: 700px)').matches;
+  const peta = L.map('peta', { minZoom: K.peta.zoomMin, maxZoom: K.peta.zoomMaks, zoomAnimation: true, fadeAnimation: !isMobile })
     .setView(K.peta.pusat, K.peta.zoom);
   L.control.scale({ imperial: false }).addTo(peta);
 
@@ -17,6 +18,7 @@
       attribution: b.atribusi, crossOrigin: true,
       maxZoom: K.peta.zoomMaks, maxNativeZoom: b.zoomMaks || K.peta.zoomMaks,
       minNativeZoom: b.zoomMin, bounds: b.batas,
+      updateWhenIdle: isMobile, updateWhenZooming: !isMobile, keepBuffer: isMobile ? 1 : 2,
       className: b.id === 'satelit' ? 'ubin-gelap' : ''
     });
   });
@@ -168,10 +170,10 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
   }
   if (tombolMenu) tombolMenu.addEventListener('click', () => aturMenu(document.getElementById('menu').classList.contains('tutup')));
   if (tombolMenuEmbed) tombolMenuEmbed.addEventListener('click', () => aturMenu(document.getElementById('menu').classList.contains('tutup')));
-  aturMenu(true);
+  aturMenu(!isMobile);
   window.addEventListener('message', (e) => {
     if (e && e.data === 'open-webgis-menu') {
-      aturMenu(true);
+      if (!isMobile) aturMenu(true);
       setTimeout(() => peta.invalidateSize(), 100);
     }
   });
@@ -255,9 +257,11 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
   });
 
   /* ---------- Sungai (orde 1 sampai 3) ---------- */
+  const kanvasSungai = L.canvas({ pane: 'pSungai', padding: 0.5 });
   const gayaSungai = { 1: { color: '#4fc3f7', weight: 3.2 }, 2: { color: '#29b6f6', weight: 1.8 }, 3: { color: '#81d4fa', weight: 1 } };
   const sungaiLayer = L.geoJSON(window.DATA.sungai, {
     pane: 'pSungai',
+    renderer: kanvasSungai,
     style: (f) => Object.assign({ opacity: .95, lineCap: 'round' }, gayaSungai[f.properties.orde]),
     onEachFeature: (f, l) => {
       const p = f.properties;
@@ -1557,11 +1561,20 @@ formLogin.addEventListener('submit', (e) => {
         });
       }).filter(Boolean);
       const grup = L.layerGroup([geo, labelGrup]);
+      let rafLabel = 0;
       const aturLabel = () => {
-        labelGrup.clearLayers();
-        if (!peta.hasLayer(grup) || peta.getZoom() < minZoomLabel) return;
-        const batas = peta.getBounds();
-        labelMarkers.forEach((m) => { if (batas.contains(m.getLatLng())) labelGrup.addLayer(m); });
+        if (rafLabel) cancelAnimationFrame(rafLabel);
+        rafLabel = requestAnimationFrame(() => {
+          labelGrup.clearLayers();
+          if (!peta.hasLayer(grup) || peta.getZoom() < minZoomLabel) return;
+          const batas = peta.getBounds();
+          const maks = isMobile ? 40 : 120;
+          let count = 0;
+          for (let i = 0; i < labelMarkers.length && count < maks; i++) {
+            const m = labelMarkers[i];
+            if (batas.contains(m.getLatLng())) { labelGrup.addLayer(m); count++; }
+          }
+        });
       };
       grup.on('add remove', aturLabel);
       peta.on('zoomend moveend', aturLabel);

@@ -14,19 +14,19 @@ require_once __DIR__ . '/config.php';
 <!-- STICKY HEADER & NAVBAR (TRIPLE LOGO ASLI JABAR - DSDA - UPTD) -->
 <header class="sticky top-0 z-40 glass-header shadow-sm transition-all">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-20">
+    <div class="flex items-center justify-between h-14 sm:h-20">
       
       <!-- Logo Branding Triple Asli (Tanpa Latar Belakang) -->
-      <a href="#beranda" onclick="switchPublicView('beranda'); return false;" class="flex items-center gap-3.5 group">
-        <div class="flex items-center gap-3">
+      <a href="#beranda" onclick="switchPublicView('beranda'); return false;" class="flex items-center gap-2 sm:gap-3.5 group">
+        <div class="flex items-center gap-2 sm:gap-3">
           <!-- Logo Pemprov Jawa Barat -->
-          <img src="assets/images/logo-jabar.png" alt="Logo Provinsi Jawa Barat" class="h-11 w-auto object-contain group-hover:scale-105 transition-transform" />
+          <img src="assets/images/logo-jabar.png" alt="Logo Provinsi Jawa Barat" class="h-7 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform" />
           
           <!-- Logo Dinas SDA Jawa Barat -->
-          <img src="assets/images/logo-dsda.png" alt="Logo Dinas Sumber Daya Air" class="h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
+          <img src="assets/images/logo-dsda.png" alt="Logo Dinas Sumber Daya Air" class="h-6 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform" />
           
           <!-- Logo UPTD PSDA Ciliwung Cisadane -->
-          <img src="assets/images/logo-psda.png" alt="Logo UPTD PSDA WS Ciliwung Cisadane" class="h-11 w-auto object-contain group-hover:scale-105 transition-transform" />
+          <img src="assets/images/logo-psda.png" alt="Logo UPTD PSDA WS Ciliwung Cisadane" class="h-7 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform" />
         </div>
       </a>
 

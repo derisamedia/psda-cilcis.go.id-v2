@@ -348,19 +348,32 @@ body.embed-mode #tombol-menu-embed{display:inline-flex}
 
 /* ===== tampilan HP ===== */
 @media(max-width:700px){
-  .kop{padding:6px 10px;gap:8px}
-  #tombol-menu{width:34px;height:34px}
-  .logo-deret{gap:8px}
-  .logo-deret .l-jabar{height:36px}
+  .kop{padding:5px 10px;gap:8px}
+  #tombol-menu{width:32px;height:32px}
+  .logo-deret{gap:6px}
+  .logo-deret img{height:24px!important}
+  .logo-deret .l-jabar{height:26px!important}
   .pemisah{display:none}
   .kop .judul{flex:1;min-width:0}
   .kop .judul .instansi{display:none}
-  .kop .judul h1{font-size:1rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .kop .judul .sub{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .btn-login{padding:7px 12px;font-size:13px}
-  #menu{z-index:1200}
-  .kaki{padding:5px 10px}
+  .kop .judul h1{font-size:.92rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kop .judul .sub{font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-login{padding:5px 10px;font-size:12px}
+  #menu{z-index:1200;height:40%;max-height:260px;min-height:140px;font-size:.82rem;-webkit-overflow-scrolling:touch}
+  #menu summary{padding:9px 12px;gap:8px}
+  #menu summary .ik,.menu-aksi .ik{width:26px;height:26px}
+  .menu-aksi{padding:9px 12px;gap:8px}
+  .daftar{padding:4px 12px 10px 42px}
+  .item{padding:4px 0;gap:6px}
+  .legenda{width:155px;max-height:36%;font-size:.7rem;right:8px;top:8px;bottom:auto}
+  .tbl-legenda{padding:6px 8px;font-size:.76rem}
+  .legenda .grup{padding:4px 8px}
+  .leaflet-control-zoom a,.tombol-rumah a{width:28px!important;height:28px!important;line-height:28px!important}
+  .leaflet-popup-content-wrapper{font-size:.76rem}
+  .leaflet-popup-content{margin:8px 10px;max-width:220px}
+  .kaki{padding:4px 10px;font-size:.68rem}
 }
+button,a,label{touch-action:manipulation}
 
 /* item menu berupa tautan (Bhumi ATR) */
 .item .tautan-item{color:var(--biru);font-weight:600;text-decoration:none}
