@@ -113,7 +113,7 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
       const lg = legendaLayer[id];
       return `<div class="grup"><b>${lg.judul}</b>${lg.isi.map((r) => {
         const ikon = r.garis
-          ? `<span class="garis${r.gelap ? ' gelap' : ''}" style="background:${r.gelap ? '#2b3a4a' : 'transparent'}"><i style="border-top-color:${r.warna};border-top-width:${r.tebal || 2}px"></i></span>`
+          ? `<span class="garis"><i style="border-top-color:${r.warna};border-top-width:${r.tebal || 2}px"></i></span>`
           : `<span class="kotak${r.gelap ? ' gelap' : ''}" style="border-color:${r.warna};background:${r.gelap ? '#2b3a4a' : r.warna + '22'}"></span>`;
         return `<div class="baris">${ikon}${r.label}</div>`;
       }).join('')}</div>`;
