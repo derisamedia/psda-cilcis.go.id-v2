@@ -1490,9 +1490,26 @@ formLogin.addEventListener('submit', (e) => {
   /* ---------- Batas Kecamatan & Desa/Kelurahan (Data Lokal + Geoservice BIG Edisi Juni 2026) ---------- */
   const BIG_BATAS = 'https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/';
   const WHERE_BODEBEK = "WADMPR='Jawa Barat' AND WADMKK IN ('Bogor','Kota Bogor','Kota Depok','Bekasi','Kota Bekasi')";
-  const daftarBatasBIG = ({ idItem, judul, dataKey, layanan, kolom, warna, dashArray, weight, ketJenis }) => {
+  const kanvasAdm = L.canvas({ pane: 'pAdm', padding: 0.5 });
+  const pusatBbox = (g) => {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const scan = (c) => {
+      if (typeof c[0] === 'number') {
+        if (c[0] < minX) minX = c[0];
+        if (c[0] > maxX) maxX = c[0];
+        if (c[1] < minY) minY = c[1];
+        if (c[1] > maxY) maxY = c[1];
+      } else {
+        for (let i = 0; i < c.length; i++) scan(c[i]);
+      }
+    };
+    if (g && g.coordinates) scan(g.coordinates);
+    return Number.isFinite(minX) ? [(minY + maxY) / 2, (minX + maxX) / 2] : null;
+  };
+  const daftarBatasBIG = ({ idItem, judul, dataKey, layanan, kolom, warna, weight, ketJenis }) => {
     const opsi = {
       pane: 'pAdm',
+      renderer: kanvasAdm,
       style: { color: warna, weight, opacity: 0.95, fill: false },
       onEachFeature: (f, l) => {
         const p = f.properties || {};
@@ -1517,8 +1534,8 @@ formLogin.addEventListener('submit', (e) => {
       const labelMarkers = dataLokal.features.map((f) => {
         const p = f.properties || {};
         const nama = p.NAMOBJ || p.WADMKD || p.WADMKC || '';
-        if (!nama) return null;
-        const center = L.geoJSON(f).getBounds().getCenter();
+        const center = nama ? pusatBbox(f.geometry) : null;
+        if (!center) return null;
         return L.marker(center, {
           interactive: false, keyboard: false,
           icon: L.divIcon({ className: clsLabel, html: `<span>${esc(nama)}</span>`, iconSize: [0, 0] })
@@ -1526,12 +1543,13 @@ formLogin.addEventListener('submit', (e) => {
       }).filter(Boolean);
       const grup = L.layerGroup([geo, labelGrup]);
       const aturLabel = () => {
-        const tampil = peta.hasLayer(grup) && peta.getZoom() >= minZoomLabel;
-        if (tampil && !labelGrup.getLayers().length) labelMarkers.forEach((m) => labelGrup.addLayer(m));
-        else if (!tampil && labelGrup.getLayers().length) labelGrup.clearLayers();
+        labelGrup.clearLayers();
+        if (!peta.hasLayer(grup) || peta.getZoom() < minZoomLabel) return;
+        const batas = peta.getBounds();
+        labelMarkers.forEach((m) => { if (batas.contains(m.getLatLng())) labelGrup.addLayer(m); });
       };
       grup.on('add remove', aturLabel);
-      peta.on('zoomend', aturLabel);
+      peta.on('zoomend moveend', aturLabel);
       Fitur.daftar(idItem, grup, true, legenda);
       return;
     }
