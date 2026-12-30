@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ==============================================================================
  * PORTAL WEB UPTD PSDA WILAYAH SUNGAI CILIWUNG - CISADANE
  * DINAS SUMBER DAYA AIR PROVINSI JAWA BARAT
@@ -194,7 +194,6 @@ function refreshAllViews() {
   renderHeroContent();
   initHeroSlider();
   renderTMACards();
-  if (typeof renderPCHPDAStats === 'function') renderPCHPDAStats();
   updateTMAChart();
   initProfilSlider();
   renderProfilOrganisasi();

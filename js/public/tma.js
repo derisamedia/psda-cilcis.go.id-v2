@@ -385,119 +385,36 @@ function updateTMAChart() {
   renderTMAChartLegend();
 }
 
-let activePchPdaTab = 'semua';
-
-function filterPchPdaTab(tab) {
-  activePchPdaTab = tab || 'semua';
-  document.querySelectorAll('[data-pchpda-tab]').forEach((btn) => {
-    const aktif = btn.getAttribute('data-pchpda-tab') === activePchPdaTab;
-    btn.className = aktif
-      ? 'px-3 py-1 rounded-lg text-xs font-bold bg-jabar-navy text-white transition-all'
-      : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-jabar-navy transition-all';
-  });
-  renderPCHPDAStats();
-}
-
-function renderPCHPDAStats() {
-  const grid = document.getElementById('pchPdaCardsGrid');
-  if (!grid) return;
-
-  const data = window.DATA || {};
-  const pchList = ((data.posPCH && data.posPCH.features) || []).map((f) => ({ jenis: 'PCH', props: f.properties || {}, coords: f.geometry && f.geometry.coordinates }));
-  const pdaList = ((data.posPDA && data.posPDA.features) || []).map((f) => ({ jenis: 'PDA', props: f.properties || {}, coords: f.geometry && f.geometry.coordinates }));
-
-  let items = [];
-  if (activePchPdaTab === 'pch') items = pchList;
-  else if (activePchPdaTab === 'pda') items = pdaList;
-  else items = [...pchList, ...pdaList];
-
-  if (!items.length) {
-    grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-4 text-center">Data jaringan pos PCH &amp; PDA belum tersedia.</p>';
-    return;
-  }
-
-  grid.innerHTML = items.map(({ jenis, props, coords }) => {
-    const isPch = jenis === 'PCH';
-    const badgeCls = isPch ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-teal-50 text-teal-700 border-teal-200';
-    const statusAlat = String(props.Status_Alat || props.Status || 'aktif').toLowerCase();
-    const isOnline = statusAlat === 'online' || statusAlat === 'normal' || statusAlat === 'aktif';
-    const statusDot = isOnline ? 'bg-emerald-500' : 'bg-slate-400';
-
-    const nilaiUtama = isPch
-      ? `${escapeHtml(props.Curah_Hujan_mm ?? '0')} mm`
-      : (props.TMA_cm ? `${escapeHtml(props.TMA_cm)} cm` : (props.TMA_m ? `${escapeHtml(props.TMA_m)} m` : '-'));
-    const labelNilai = isPch ? 'Curah Hujan' : 'Elevasi TMA';
-    const koorText = Array.isArray(coords) ? `${coords[1].toFixed(4)}, ${coords[0].toFixed(4)}` : '';
-
-    return `
-      <div class="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 hover:bg-white hover:shadow-sm transition-all">
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="text-[10px] font-black px-2 py-0.5 rounded-md border ${badgeCls}">${jenis}</span>
-              ${props.Kode_Alat && props.Kode_Alat !== '-' ? `<span class="text-[10px] font-mono text-slate-500">${escapeHtml(props.Kode_Alat)}</span>` : ''}
-            </div>
-            <h4 class="text-xs sm:text-sm font-bold text-jabar-navy leading-snug line-clamp-2">${escapeHtml(props.NAMOBJ || 'Pos Hidrologi')}</h4>
-          </div>
-          <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200 shrink-0">
-            <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
-            <span>${escapeHtml(props.Status_Alat || props.Status || 'Aktif')}</span>
-          </span>
-        </div>
-        <div class="flex items-end justify-between gap-2 pt-2 border-t border-slate-200/70">
-          <div>
-            <span class="text-[10px] text-slate-400 uppercase font-semibold block">${labelNilai}</span>
-            <span class="text-base sm:text-lg font-black text-jabar-navy tabular-nums">${nilaiUtama}</span>
-          </div>
-          <div class="text-right text-[10px] text-slate-500 min-w-0">
-            <span class="block truncate max-w-[140px]">${escapeHtml(props.Sumber || 'BBWS / UPTD')}</span>
-            ${koorText ? `<span class="font-mono text-slate-400">${koorText}</span>` : ''}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
 function ensureWebGISTMAReady() {
-  renderTMACards();
-  renderPCHPDAStats();
-  requestAnimationFrame(() => {
-    if (!tmaChartInstance) initTMAChart();
-    else updateTMAChart();
-  });
-}
-
-function openWebgisMapModal() {
-  const modal = document.getElementById('webgisMapModal');
-  if (!modal) return;
-  modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
   const frame = document.getElementById('webgisTmaFrame');
-  if (frame && !frame.getAttribute('src')) {
-    frame.setAttribute('src', frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-14');
+  if (!frame) return;
+  if (!frame.getAttribute('src')) {
+    frame.setAttribute('src', 'webgis/index.html?embed=1&v=20261229-batas-big-13');
   }
   try {
-    if (frame && frame.contentWindow) {
+    if (frame.contentWindow) {
+      frame.contentWindow.postMessage('open-webgis-menu', '*');
       frame.contentWindow.postMessage('refresh-webgis-tma', '*');
     }
   } catch (_) {}
 }
 
-function closeWebgisMapModal() {
-  const modal = document.getElementById('webgisMapModal');
-  if (!modal) return;
-  modal.classList.add('hidden');
-  document.body.style.overflow = '';
-}
-
 function openStatusTmaModal() {
-  closeWebgisMapModal();
-  ensureWebGISTMAReady();
+  const modal = document.getElementById('statusTmaModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  renderTMACards();
+  requestAnimationFrame(() => {
+    initTMAChart();
+  });
 }
 
 function closeStatusTmaModal() {
-  closeWebgisMapModal();
+  const modal = document.getElementById('statusTmaModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
 }
 
 window.addEventListener('message', (e) => {
@@ -508,9 +425,9 @@ window.addEventListener('message', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    const modal = document.getElementById('webgisMapModal');
+    const modal = document.getElementById('statusTmaModal');
     if (modal && !modal.classList.contains('hidden')) {
-      closeWebgisMapModal();
+      closeStatusTmaModal();
     }
   }
 });
