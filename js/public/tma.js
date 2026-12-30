@@ -475,16 +475,13 @@ function openWebgisMapModal() {
   document.body.style.overflow = 'hidden';
   const frame = document.getElementById('webgisTmaFrame');
   if (frame && !frame.getAttribute('src')) {
-    frame.setAttribute('src', frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261230-batas-big-15');
+    frame.setAttribute('src', frame.getAttribute('data-src') || 'webgis/index.html?embed=1&v=20261229-batas-big-14');
   }
-  setTimeout(() => {
-    try {
-      if (frame && frame.contentWindow) {
-        frame.contentWindow.postMessage('refresh-webgis-tma', '*');
-        frame.contentWindow.postMessage('reset-webgis-view', '*');
-      }
-    } catch (_) {}
-  }, 120);
+  try {
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage('refresh-webgis-tma', '*');
+    }
+  } catch (_) {}
 }
 
 function closeWebgisMapModal() {
