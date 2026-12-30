@@ -36,6 +36,13 @@
     .tbl-2d { margin-left: auto; padding: 10px 18px; background: var(--tua); color: #fff; border-radius: 7px; font-size: 14px; font-weight: 700;
       text-decoration: none; flex-shrink: 0; }
     .tbl-2d:hover { background: #0e3d78; }
+    body.embed-mode .kop { display: none; }
+    .tbl-2d-embed { display: none; position: absolute; top: 12px; right: 54px; z-index: 4; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid #dfe5ec; background: rgba(255,255,255,.96); color: var(--tua); font-size: 13px; font-weight: 700;
+      text-decoration: none; box-shadow: 0 3px 10px rgba(10,46,92,.2); }
+    .tbl-2d-embed:hover { background: #eef3f8; }
+    body.embed-mode .tbl-2d-embed { display: inline-flex; align-items: center; gap: 6px; }
+    @media (max-width: 700px) { .tbl-2d-embed { top: 8px; right: 48px; padding: 6px 11px; font-size: 12px; } }
     .isi { position: relative; flex: 1; min-height: 0; }
     .kaki { flex: none; display: flex; justify-content: space-between; gap: 16px; padding: 6px 18px; background: #fff; color: #4a5a6b;
       font-size: .78rem; border-top: 1px solid #dfe5ec; box-shadow: 0 -1px 4px rgba(10,46,92,.06); }
@@ -128,6 +135,7 @@
 
   <div class="isi">
   <div id="peta"></div>
+  <a class="tbl-2d-embed" id="tblKembali2d" href="index.html?embed=1">← Kembali ke Peta 2D</a>
 
   <aside class="panel" id="panel" aria-label="Pengaturan peta 3D">
     <div class="panel-kepala">
@@ -154,12 +162,15 @@
     <label class="cek"><input type="checkbox" data-layer="batas-desakel" checked><i style="height:2px;background:#ff80ab;box-shadow:0 0 0 1px #39444c"></i>Batas desa/kelurahan</label>
     <label class="cek"><input type="checkbox" data-layer="ws"><i style="background:#b026e8"></i>Wilayah Sungai</label>
     <label class="cek"><input type="checkbox" data-layer="das"><i style="background:linear-gradient(90deg,#ffb74d,#aed581,#ba68c8)"></i>Batas DAS</label>
-    <label class="cek"><input type="checkbox" data-layer="sungai" checked><i style="background:#29b6f6"></i>Sungai (orde 1–3)</label>
+    <label class="cek"><input type="checkbox" data-layer="sungai"><i style="background:#29b6f6"></i>Sungai (orde 1–3)</label>
+    <label class="cek"><input type="checkbox" data-layer="tma-realtime" checked><i class="titik" style="background:#10b981"></i>Titik TMA</label>
+    <label class="cek"><input type="checkbox" data-layer="pch" checked><i class="titik" style="background:#0b6fb8"></i>PCH (Pos Curah Hujan)</label>
+    <label class="cek"><input type="checkbox" data-layer="pda" checked><i class="titik" style="background:#13a3b8"></i>PDA (Pos Duga Air)</label>
     <label class="cek"><input type="checkbox" data-layer="bendung"><i class="titik" style="background:#6a3fb5"></i>Bendung</label>
     <label class="cek"><input type="checkbox" data-layer="saluran-irigasi"><i style="height:3px;background:#1f77b4"></i>Saluran irigasi</label>
     <label class="cek"><input type="checkbox" data-layer="bangunan-irigasi"><i class="titik" style="background:#ff7f0e"></i>Bangunan irigasi</label>
     <label class="cek"><input type="checkbox" data-layer="sawah-irigasi"><i style="background:#98df8a;box-shadow:inset 0 0 0 1px #2ca02c"></i>Sawah irigasi</label>
-    <label class="cek"><input type="checkbox" data-layer="situ" checked><i class="titik" style="background:#1f78b4"></i>Sebaran situ</label>
+    <label class="cek"><input type="checkbox" data-layer="situ"><i class="titik" style="background:#1f78b4"></i>Sebaran situ</label>
     <label class="cek"><input type="checkbox" data-layer="bayangan" checked><i style="background:linear-gradient(90deg,#555,#eee)"></i>Bayangan relief</label>
 
     <h2>Kelipatan tinggi</h2>
@@ -194,10 +205,13 @@
   <script src="data/das.js"></script>
   <script src="data/sungai.js"></script>
   <script src="data/situ.js"></script>
-  <script src="js/config.js?v=20261229-batas-big-7"></script>
+  <script src="data/pos-hidrologi.js?v=20261230-batas-big-17"></script>
+  <script src="js/config.js?v=20261230-batas-big-17"></script>
   <script>
   (() => {
     'use strict';
+    const isEmbed3D = new URLSearchParams(window.location.search).get('embed') === '1' || window.self !== window.top;
+    if (isEmbed3D) document.body.classList.add('embed-mode');
     const peringatan = (html) => {
       const el = document.getElementById('peringatan');
       el.firstElementChild.innerHTML = html; el.style.display = 'flex';
@@ -355,6 +369,9 @@
       'batas-kec': ['batas-kec', 'batas-kec-label'],
       'batas-desakel': ['batas-desakel', 'batas-desakel-label'],
       ws: ['ws'], das: ['das-isi', 'das-garis'], sungai: ['sungai'],
+      'tma-realtime': ['tma-realtime'],
+      pch: ['pch'],
+      pda: ['pda'],
       bendung: ['bendung', 'bendung-label'],
       'saluran-irigasi': ['saluran-irigasi'],
       'bangunan-irigasi': ['bangunan-irigasi'],
@@ -476,8 +493,69 @@
 
       pilihDasar(baca('dasar') || 'satelit');
       muatSitu();
+      muatHidrologi3D();
       isiTombolWilayah();
     });
+
+    // ---- Pos Hidrologi (Titik TMA, PCH, PDA) sama dengan peta 2D ----
+    async function muatHidrologi3D() {
+      if (D.posPCH && D.posPCH.features) {
+        peta.addSource('pch', { type: 'geojson', data: D.posPCH });
+        tambahLayer('pch', {
+          id: 'pch', type: 'circle', source: 'pch',
+          paint: { 'circle-radius': 6, 'circle-color': '#0b6fb8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 }
+        });
+        bisaDiklik('pch', (p) => `<b>${esc(p.NAMOBJ || 'Pos Curah Hujan')}</b><br>PCH · ${esc(p.Sumber || 'BBWS / DSDA')}<br>Curah Hujan: ${esc(p.Curah_Hujan_mm ?? '0')} mm`);
+      }
+      const pdaAcuan = [
+        { type: 'Feature', properties: { NAMOBJ: 'Bendung Katulampa', Sumber: 'Pos Acuan Ciliwung', Wilayah: 'Kota Bogor' }, geometry: { type: 'Point', coordinates: [106.837, -6.633] } },
+        { type: 'Feature', properties: { NAMOBJ: 'Pos Pantau Depok (Jembatan Panus)', Sumber: 'Pos Acuan Ciliwung', Wilayah: 'Kota Depok' }, geometry: { type: 'Point', coordinates: [106.83139, -6.40039] } }
+      ];
+      const pdaAll = pdaAcuan.concat((D.posPDA && D.posPDA.features) || []);
+      if (pdaAll.length) {
+        peta.addSource('pda', { type: 'geojson', data: { type: 'FeatureCollection', features: pdaAll } });
+        tambahLayer('pda', {
+          id: 'pda', type: 'circle', source: 'pda',
+          paint: { 'circle-radius': 6, 'circle-color': '#13a3b8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 }
+        });
+        bisaDiklik('pda', (p) => `<b>${esc(p.NAMOBJ || 'Pos Duga Air')}</b><br>PDA · ${esc(p.Sumber || 'BBWS / DSDA')}`);
+      }
+      let payload = null;
+      try {
+        const r = await fetch('../api/data.php', { cache: 'no-store' });
+        if (r.ok && (r.headers.get('content-type') || '').includes('application/json')) {
+          const j = await r.json();
+          if (j && j.status === 'success' && j.data) payload = j.data;
+        }
+      } catch (_) {}
+      if (!payload) {
+        try {
+          const r2 = await fetch('../data/psda_data.json', { cache: 'no-store' });
+          if (r2.ok) payload = await r2.json();
+        } catch (_) {}
+      }
+      if (payload && Array.isArray(payload.monitoringTMA)) {
+        const tmaFeatures = payload.monitoringTMA.map((pos) => {
+          const m = String(pos.koordinatPos || '').match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+          if (!m) return null;
+          const s = String(pos.status || '').toLowerCase();
+          const warna = (s.includes('siaga 1') || s.includes('siaga 2')) ? '#dc2626' : s.includes('siaga 3') ? '#f59e0b' : s.includes('siaga 4') ? '#0284c7' : '#10b981';
+          return {
+            type: 'Feature',
+            properties: { namaPos: pos.namaPos, sungai: pos.sungai, tinggi: pos.tinggi, status: pos.status, warna },
+            geometry: { type: 'Point', coordinates: [parseFloat(m[2]), parseFloat(m[1])] }
+          };
+        }).filter(Boolean);
+        if (tmaFeatures.length) {
+          peta.addSource('tma-realtime', { type: 'geojson', data: { type: 'FeatureCollection', features: tmaFeatures } });
+          tambahLayer('tma-realtime', {
+            id: 'tma-realtime', type: 'circle', source: 'tma-realtime',
+            paint: { 'circle-radius': 8.5, 'circle-color': ['get', 'warna'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.2 }
+          });
+          bisaDiklik('tma-realtime', (p) => `<b>${esc(p.namaPos)}</b><br>${esc(p.sungai)}<br>TMA: <b>${esc(p.tinggi)} cm</b> (${esc(p.status)})`);
+        }
+      }
+    }
 
     // ---- Sebaran situ: dibaca dari shapefile yang sama dengan peta 2D ----
     async function muatSitu() {
