@@ -4,8 +4,11 @@
   const K = window.KONFIG;
 
   const isMobile = window.matchMedia('(max-width: 700px)').matches;
-  const peta = L.map('peta', { minZoom: K.peta.zoomMin, maxZoom: K.peta.zoomMaks, zoomAnimation: true, fadeAnimation: !isMobile })
-    .setView(K.peta.pusat, K.peta.zoom);
+  const peta = L.map('peta', {
+    minZoom: K.peta.zoomMin, maxZoom: K.peta.zoomMaks,
+    maxBounds: [[-7.25, 105.85], [-5.45, 107.85]], maxBoundsViscosity: 0.7,
+    zoomAnimation: true, fadeAnimation: !isMobile
+  }).setView(K.peta.pusat, K.peta.zoom);
   L.control.scale({ imperial: false }).addTo(peta);
 
   /* ---------- peta dasar ---------- */
@@ -176,6 +179,13 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
       if (!isMobile) aturMenu(true);
       setTimeout(() => peta.invalidateSize(), 100);
     }
+    if (e && e.data === 'reset-webgis-view') {
+      setTimeout(() => {
+        peta.invalidateSize(false);
+        if (batasAwal) peta.fitBounds(batasAwal, { animate: false });
+        else peta.setView(K.peta.pusat, K.peta.zoom, { animate: false });
+      }, 60);
+    }
   });
   window.addEventListener('resize', () => {
     setTimeout(() => peta.invalidateSize(), 80);
@@ -301,7 +311,11 @@ document.getElementById('kaki-sumber').title = ID.sumber || '';   // teks lengka
     isi: [{ garis: true, warna: '#ffffff', tebal: 2.2, label: 'Batas Kabupaten/Kota', gelap: true }]
   });
   batasAwal = geoAdm.getBounds();
-  peta.fitBounds(batasAwal);
+  peta.fitBounds(batasAwal, { animate: false });
+  setTimeout(() => {
+    peta.invalidateSize(false);
+    if (batasAwal) peta.fitBounds(batasAwal, { animate: false });
+  }, 150);
 })();
 
 /* ==========================================================================
