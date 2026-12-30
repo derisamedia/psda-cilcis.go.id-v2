@@ -327,7 +327,7 @@
       minZoom: 7.5, maxZoom: 17, maxBounds: [[105.9, -7.4], [107.9, -5.4]],
       maxTileCacheSize: isMobile3D ? 40 : 120,
       fadeDuration: isMobile3D ? 0 : 200,
-      antialias: !isMobile3D
+      antialias: !isMobile3D,
       attributionControl: { compact: true }
     });
     peta.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -476,7 +476,6 @@
 
       pilihDasar(baca('dasar') || 'satelit');
       muatSitu();
-      muatIrigasi();
       isiTombolWilayah();
     });
 
@@ -543,55 +542,63 @@
       }).filter(Boolean);
     }
 
+    let irigasiDimuat = false;
+    let irigasiMemuat = null;
     async function muatIrigasi() {
+      if (irigasiDimuat) return;
+      if (irigasiMemuat) return irigasiMemuat;
       if (typeof shp === 'undefined' || typeof IRIGASI_LAYER === 'undefined' || typeof IRIGASI_DI === 'undefined') return;
-      const ekspKondisi = ['match', ['get', 'kondisi']];
-      (IRIGASI_KONDISI || []).forEach((k) => ekspKondisi.push(k.nama, k.warna));
-      ekspKondisi.push((IRIGASI_TANPA_DATA && IRIGASI_TANPA_DATA.warna) || '#9aa5b1');
+      irigasiMemuat = (async () => {
+        const ekspKondisi = ['match', ['get', 'kondisi']];
+        (IRIGASI_KONDISI || []).forEach((k) => ekspKondisi.push(k.nama, k.warna));
+        ekspKondisi.push((IRIGASI_TANPA_DATA && IRIGASI_TANPA_DATA.warna) || '#9aa5b1');
 
-      const muatSemua = async (kunci) => {
-        const cfg = IRIGASI_LAYER[kunci];
-        if (!cfg) return [];
-        if (cfg.gabungan) return bacaShp3D(cfg.gabungan).catch(() => []);
-        const hasil = await Promise.all(IRIGASI_DI.map((di) => bacaShp3D(cfg.folder + di.id, di.nama).catch(() => [])));
-        return hasil.flat();
-      };
+        const muatSemua = async (kunci) => {
+          const cfg = IRIGASI_LAYER[kunci];
+          if (!cfg) return [];
+          if (cfg.gabungan) return bacaShp3D(cfg.gabungan).catch(() => []);
+          const hasil = await Promise.all(IRIGASI_DI.map((di) => bacaShp3D(cfg.folder + di.id, di.nama).catch(() => [])));
+          return hasil.flat();
+        };
 
-      const [fBendung, fSaluran, fBangunan, fSawah] = await Promise.all([
-        muatSemua('bendung'), muatSemua('saluran_irigasi'), muatSemua('bangunan_irigasi'), muatSemua('sawah_irigasi')
-      ]);
+        const [fBendung, fSaluran, fBangunan, fSawah] = await Promise.all([
+          muatSemua('bendung'), muatSemua('saluran_irigasi'), muatSemua('bangunan_irigasi'), muatSemua('sawah_irigasi')
+        ]);
 
-      if (fSawah.length) {
-        peta.addSource('sawah-irigasi', { type: 'geojson', data: { type: 'FeatureCollection', features: fSawah } });
-        tambahLayer('sawah-irigasi', { id: 'sawah-irigasi', type: 'fill', source: 'sawah-irigasi', paint: { 'fill-color': '#98df8a', 'fill-opacity': 0.5 } });
-        tambahLayer('sawah-irigasi', { id: 'sawah-irigasi-garis', type: 'line', source: 'sawah-irigasi', paint: { 'line-color': '#2ca02c', 'line-width': 1 } });
-      }
-      if (fSaluran.length) {
-        peta.addSource('saluran-irigasi', { type: 'geojson', data: { type: 'FeatureCollection', features: fSaluran } });
-        tambahLayer('saluran-irigasi', { id: 'saluran-irigasi', type: 'line', source: 'saluran-irigasi', paint: { 'line-color': ekspKondisi, 'line-width': 2.5 } });
-        bisaDiklik('saluran-irigasi', (p) => `<b>${esc(p.nama || 'Saluran Irigasi')}</b><br>DI ${esc(p.nama_di || '-')}${ada(p.kondisi) ? `<br>Kondisi: ${esc(p.kondisi)}` : ''}`);
-      }
-      if (fBangunan.length) {
-        peta.addSource('bangunan-irigasi', { type: 'geojson', data: { type: 'FeatureCollection', features: fBangunan } });
-        tambahLayer('bangunan-irigasi', {
-          id: 'bangunan-irigasi', type: 'circle', source: 'bangunan-irigasi',
-          paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 6], 'circle-color': ekspKondisi, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.2 }
-        });
-        bisaDiklik('bangunan-irigasi', (p) => `<b>${esc(p.nama || 'Bangunan Irigasi')}</b><br>DI ${esc(p.nama_di || '-')}${ada(p.kondisi) ? `<br>Kondisi: ${esc(p.kondisi)}` : ''}`);
-      }
-      if (fBendung.length) {
-        peta.addSource('bendung', { type: 'geojson', data: { type: 'FeatureCollection', features: fBendung } });
-        tambahLayer('bendung', {
-          id: 'bendung', type: 'circle', source: 'bendung',
-          paint: { 'circle-radius': 7, 'circle-color': '#6a3fb5', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 }
-        });
-        tambahLayer('bendung', {
-          id: 'bendung-label', type: 'symbol', source: 'bendung',
-          layout: { 'text-field': ['concat', 'Bendung ', ['coalesce', ['get', 'nama_di'], ['get', 'nama'], '']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-allow-overlap': false },
-          paint: { 'text-color': '#ffffff', 'text-halo-color': '#3f1d75', 'text-halo-width': 1.8 }
-        });
-        bisaDiklik('bendung', (p) => `<b>Bendung ${esc(p.nama_di || p.nama || '')}</b>${ada(p.kondisi) ? `<br>Kondisi: ${esc(p.kondisi)}` : ''}`);
-      }
+        if (fSawah.length) {
+          peta.addSource('sawah-irigasi', { type: 'geojson', data: { type: 'FeatureCollection', features: fSawah } });
+          tambahLayer('sawah-irigasi', { id: 'sawah-irigasi', type: 'fill', source: 'sawah-irigasi', paint: { 'fill-color': '#98df8a', 'fill-opacity': 0.5 } });
+          tambahLayer('sawah-irigasi', { id: 'sawah-irigasi-garis', type: 'line', source: 'sawah-irigasi', paint: { 'line-color': '#2ca02c', 'line-width': 1 } });
+        }
+        if (fSaluran.length) {
+          peta.addSource('saluran-irigasi', { type: 'geojson', data: { type: 'FeatureCollection', features: fSaluran } });
+          tambahLayer('saluran-irigasi', { id: 'saluran-irigasi', type: 'line', source: 'saluran-irigasi', paint: { 'line-color': ekspKondisi, 'line-width': 2.5 } });
+          bisaDiklik('saluran-irigasi', (p) => `<b>${esc(p.nama || 'Saluran Irigasi')}</b><br>DI ${esc(p.nama_di || '-')}${ada(p.kondisi) ? `<br>Kondisi: ${esc(p.kondisi)}` : ''}`);
+        }
+        if (fBangunan.length) {
+          peta.addSource('bangunan-irigasi', { type: 'geojson', data: { type: 'FeatureCollection', features: fBangunan } });
+          tambahLayer('bangunan-irigasi', {
+            id: 'bangunan-irigasi', type: 'circle', source: 'bangunan-irigasi',
+            paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 6], 'circle-color': ekspKondisi, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.2 }
+          });
+          bisaDiklik('bangunan-irigasi', (p) => `<b>${esc(p.nama || 'Bangunan Irigasi')}</b><br>DI ${esc(p.nama_di || '-')}${ada(p.kondisi) ? `<br>Kondisi: ${esc(p.kondisi)}` : ''}`);
+        }
+        if (fBendung.length) {
+          peta.addSource('bendung', { type: 'geojson', data: { type: 'FeatureCollection', features: fBendung } });
+          tambahLayer('bendung', {
+            id: 'bendung', type: 'circle', source: 'bendung',
+            paint: { 'circle-radius': 7, 'circle-color': '#6a3fb5', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 }
+          });
+          tambahLayer('bendung', {
+            id: 'bendung-label', type: 'symbol', source: 'bendung',
+            layout: { 'text-field': ['concat', 'Bendung ', ['coalesce', ['get', 'nama_di'], ['get', 'nama'], '']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-allow-overlap': false },
+            paint: { 'text-color': '#ffffff', 'text-halo-color': '#3f1d75', 'text-halo-width': 1.8 }
+          });
+          bisaDiklik('bendung', (p) => `<b>Bendung ${esc(p.nama_di || p.nama || '')}</b>${ada(p.kondisi) ? `<br>Kondisi: ${esc(p.kondisi)}` : ''}`);
+        }
+        irigasiDimuat = true;
+      })();
+      return irigasiMemuat;
     }
 
     // ---- pilih & potong wilayah ----
@@ -661,7 +668,11 @@
 
     document.querySelectorAll('input[data-layer]').forEach((c) => c.addEventListener('change', () => {
       const setVis = (k, nyala) => KELOMPOK[k].forEach((id) => { if (peta.getLayer(id)) peta.setLayoutProperty(id, 'visibility', nyala ? 'visible' : 'none'); });
-      setVis(c.dataset.layer, c.checked);
+      if (c.checked && ['bendung', 'saluran-irigasi', 'bangunan-irigasi', 'sawah-irigasi'].includes(c.dataset.layer)) {
+        muatIrigasi().then(() => setVis(c.dataset.layer, c.checked));
+      } else {
+        setVis(c.dataset.layer, c.checked);
+      }
       if (c.dataset.layer === 'batas') {
         ['batas-kec', 'batas-desakel'].forEach((sub) => {
           const el = document.querySelector(`input[data-layer="${sub}"]`);
